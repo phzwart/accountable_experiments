@@ -8,8 +8,8 @@ conformal thresholds only.
 
 (a) Measured width with the seed and the three rounds of one design.
 (b) Share of campaigns whose wrong skips stayed within the bound stated before the round, against the 80 % target;
-    grey bands: central 95 % (dark) and 99 % (light) range of that share for a method meeting the target exactly (binomial, 80 campaigns). Near 100 %: the stated rate is never exceeded, so more is measured than the policy needs;
-    near 0 %: it is always exceeded, so less is measured than the policy needs.
+    grey bands: central 95 % (dark) and 99 % (light) range of that share for a method meeting the target exactly (binomial, 80 campaigns). Near 100 %: the stated rate is never exceeded, so more is measured than the protocol needs;
+    near 0 %: it is always exceeded, so less is measured than the protocol needs.
 
     python manuscript/figures/fig_hook4.py
 """
@@ -106,9 +106,9 @@ def main():
         axb.axvline(xv, color=INK2, lw=0.6, ls=(0, (2, 2)))
     axb.text(11.8, 0.45, "no uncertainty\nof its own", ha="center", va="center", fontsize=6.0, color=INK2,
              style="italic", linespacing=1.1)
-    axb.text(13.35, 0.918, "100 %: rate never exceeded,\nmore measured than the policy needs", ha="right", va="bottom",
+    axb.text(13.35, 0.918, "100 %: rate never exceeded,\nmore measured than the protocol needs", ha="right", va="bottom",
              fontsize=6.0, color=BLUE, style="italic", linespacing=1.15)
-    axb.text(13.35, 0.03, "0 %: rate always exceeded,\nless measured than the policy needs", ha="right", va="bottom",
+    axb.text(13.35, 0.03, "0 %: rate always exceeded,\nless measured than the protocol needs", ha="right", va="bottom",
              fontsize=6.0, color=RED, style="italic", linespacing=1.15)
     axb.annotate(f"target: 80 %\nrange if met exactly\n({nC} campaigns):\ndark 95 %: {b_lo * 100:.0f}–{b_hi * 100:.0f} %\n"
                  f"light 99 %: {c_lo * 100:.1f}–{c_hi * 100:.0f} %",
@@ -125,7 +125,7 @@ def main():
     for s_ in ("top", "right"):
         axb.spines[s_].set_visible(False)
     fig.text(0.40, 0.955, "(b) Was the stated rate met? Target 80 % of 80 campaigns per round", fontsize=7.8, color=INK)
-    fig.text(0.45, 0.895, "●", fontsize=8, color=ORANGE); fig.text(0.47, 0.895, "Uncertainty of model", fontsize=7, color=ORANGE, fontweight="bold")
+    fig.text(0.45, 0.895, "●", fontsize=8, color=ORANGE); fig.text(0.47, 0.895, "Probabilities of model", fontsize=7, color=ORANGE, fontweight="bold")
     fig.text(0.665, 0.895, "■", fontsize=8, color=PURPLE); fig.text(0.685, 0.895, "Conformal thresholds", fontsize=7, color=PURPLE, fontweight="bold")
 
     for ext in ("png", "pdf", "svg"):
