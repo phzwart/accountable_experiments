@@ -2,7 +2,7 @@
 Figure 1 (round 9): specified and calibrated in advance. Same runs as fig_hook3.py (experiments/paired_gp.py):
 NaCl (200)-width scan, 80 fresh hierarchical designs, three rounds, budget 0.20 per round at confidence 0.80;
 per round the same frozen Gaussian process and the same held-out calibration draw; the cut on the leftover sites is
-set by the uncertainty of the model or by conformal thresholds from the calibration draw, each shown in the campaigns it drives; three kernels,
+set by the probabilities of the model (a threshold on each site's probability of a wrong skip, placed by the model's own count of wrong skips) or by conformal thresholds from the calibration draw, each shown in the campaigns it drives; three kernels,
 and a random predictor (copies a random measured site, ranks at random; experiments/chicken.py) under the
 conformal thresholds only.
 
@@ -33,7 +33,7 @@ def main():
                          "xtick.color": INK2, "ytick.color": INK2, "axes.labelcolor": INK})
     rr = [json.loads(l) for l in open(ROOT / "results/revision2/paired_gp.jsonl")]
     KERN = ("fitted", "nugget", "smooth")
-    A = {(k, c): arm(rr, k, c) for k in KERN for c in ("uq", "contract")}
+    A = {(k, c): arm(rr, k, c) for k in KERN for c in ("iid", "contract")}
     rc = [json.loads(l) for l in open(ROOT / "results/revision2/paired_chicken.jsonl")]
     A[("chicken", "contract")] = arm(rc, "chicken", "contract")
     GROUPS = KERN + ("chicken",)
@@ -79,7 +79,7 @@ def main():
     axb.axhspan(CONF, hi, color=BLUE, alpha=0.06, lw=0, zorder=0)
     axb.axhspan(lo, CONF, color=RED, alpha=0.06, lw=0, zorder=0)
     from scipy.stats import binom
-    nC = A[(KERN[0], "uq")]["d"].shape[0]
+    nC = A[(KERN[0], "iid")]["d"].shape[0]
     b_lo, b_hi = binom.ppf(0.025, nC, CONF) / nC, binom.ppf(0.975, nC, CONF) / nC
     c_lo, c_hi = binom.ppf(0.005, nC, CONF) / nC, binom.ppf(0.995, nC, CONF) / nC
     axb.axhspan(c_lo, c_hi, color="#8a8a8a", alpha=0.12, lw=0, zorder=1)
@@ -88,7 +88,7 @@ def main():
     gx = {"fitted": 0.0, "nugget": 3.6, "smooth": 7.2, "chicken": 10.8}
     for kernel in GROUPS:
         for j in range(3):
-            for cut, col, mk, off in (("uq", ORANGE, "o", -0.16), ("contract", PURPLE, "s", 0.16)):
+            for cut, col, mk, off in (("iid", ORANGE, "o", -0.16), ("contract", PURPLE, "s", 0.16)):
                 if (kernel, cut) not in A:
                     continue
                 d = A[(kernel, cut)]["d"]; n = d.shape[0]
@@ -98,7 +98,7 @@ def main():
         mid = gx[kernel] + 1
         axb.text(mid, hi - 0.005, GLAB[kernel], ha="center", va="top", fontsize=6.8, color=INK, fontweight="bold",
                  linespacing=1.0)
-        cost = (f"{A[(kernel, 'uq')]['total']:.0f} model\n" if (kernel, "uq") in A else "") + \
+        cost = (f"{A[(kernel, 'iid')]['total']:.0f} model\n" if (kernel, 'iid') in A else "") + \
             f"{A[(kernel, 'contract')]['total']:.0f} conformal"
         axb.text(mid, lo - 0.19, f"sites measured\n{cost}",
                  ha="center", va="top", fontsize=6.0, color=INK2, clip_on=False, linespacing=1.1)
