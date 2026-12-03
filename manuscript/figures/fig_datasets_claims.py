@@ -25,7 +25,7 @@ INK, INK2 = FD.INK, FD.INK2
 
 def main():
     fig, axs = plt.subplots(3, 3, figsize=(7.2, 7.4), facecolor="white",
-                            gridspec_kw=dict(hspace=0.62, wspace=0.62, left=0.07, right=0.99, top=0.95,
+                            gridspec_kw=dict(hspace=0.62, wspace=0.72, left=0.07, right=0.95, top=0.91,
                                              bottom=0.07, width_ratios=[1.05, 1, 1]))
 
     def bar(im, ax, label):
@@ -71,22 +71,44 @@ def main():
     bar(im, ax, "q* (Å$^{-1}$)")
     FC.saxs_panels(axs[2, 1:])
 
-    titles = {(0, 1): "(b) accepted: within\n     the envelope", (0, 2): "(c) rejected: outside\n     the envelope",
-              (1, 1): "(e) accepted: width\n     within tolerance", (1, 2): "(f) rejected: width off\n     by twice the tolerance",
-              (2, 1): "(h) accepted: within\n     the envelope", (2, 2): "(i) rejected: outside\n     the envelope"}
-    for (r, c), t in titles.items():
-        axs[r, c].set_title(t, loc="left", fontsize=8)
-        axs[r, c].tick_params(labelsize=6.5)
-        axs[r, c].xaxis.label.set_size(7); axs[r, c].yaxis.label.set_size(7)
-        if c == 2 or (r, c) == (2, 1):
-            axs[r, c].set_ylabel("")
+    # panel titles: verdict plus the number the claim tests, read from the helper titles
+    import re
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    letters = {(0, 1): "b", (0, 2): "c", (1, 1): "e", (1, 2): "f", (2, 1): "h", (2, 2): "i"}
+    for (r, c), L in letters.items():
+        ax = axs[r, c]
+        old = ax.get_title(loc="left")
+        verdict = "accepted" if c == 1 else "rejected"
+        m = re.search(r"mean ρ = ([0-9.]+)", old)
+        d = re.search(r"ΔFWHM = ([0-9.]+)", old)
+        if m:
+            stat = f"mean deviation {m.group(1)} " + ("≤ 1" if c == 1 else "> 1")
+        else:
+            stat = f"width off by {d.group(1)} " + ("≤" if c == 1 else ">") + " 0.02 nm$^{-1}$"
+        ax.set_title(f"({L}) {verdict}\n{stat}", loc="left", fontsize=7.5)
+        ax.tick_params(labelsize=6.5)
+        ax.xaxis.label.set_size(7); ax.yaxis.label.set_size(7)
+        if c == 2:
+            ax.set_ylabel("")
+    axs[2, 1].set_ylabel("deviation (envelopes)")
+    for ax in (axs[2, 1], axs[2, 2]):
+        ins = ax.child_axes[0] if ax.child_axes else None
+        if ins is not None:
+            ins.set_title("measured, log–log", fontsize=5.5, pad=1.5, color=INK2)
     for r in range(3):
         axs[r, 0].tick_params(labelsize=6.5)
         axs[r, 0].xaxis.label.set_size(7); axs[r, 0].yaxis.label.set_size(7)
     leg = axs[0, 1].get_legend()
     if leg is not None:
-        for t in leg.get_texts():
-            t.set_fontsize(6)
+        leg.remove()
+    handles = [Line2D([], [], color=FC.INK, lw=1.2, label="measured (truth)"),
+               Line2D([], [], color=FC.ORANGE, lw=1.2, ls="--", label="predicted"),
+               Line2D([], [], color=FC.GRID, lw=1.6, label="neighbours (width ∝ weight)"),
+               Patch(color=FC.BLUE, alpha=0.25, lw=0, label="tolerance"),
+               Line2D([], [], color=FC.INK, lw=2.4, label="width at half max. (NaCl)")]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.665, 0.995), ncol=3, frameon=False,
+               fontsize=6.3, handlelength=2.2, columnspacing=1.2)
     fig.savefig(FIG / "fig_datasets_claims.png", dpi=200)
     fig.savefig(FIG / "fig_datasets_claims.pdf")
     print("wrote", FIG / "fig_datasets_claims.png")
