@@ -37,7 +37,7 @@ def main():
     rc = [json.loads(l) for l in open(ROOT / "results/revision2/paired_chicken.jsonl")]
     A[("chicken", "contract")] = arm(rc, "chicken", "contract")
     GROUPS = KERN + ("chicken",)
-    GLAB = {"fitted": "fitted noise", "nugget": "fixed nugget", "smooth": "long length\nscale",
+    GLAB = {"fitted": "noise and\nlength fitted", "nugget": "noise fixed", "smooth": "noise fixed,\nlength ≥ 1 mm",
             "chicken": "random\npredictor"}
 
     from fig_datasets import nacl_fwhm
