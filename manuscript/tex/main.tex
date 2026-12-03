@@ -89,7 +89,7 @@ The approach is tested on three fully measured datasets, on which every skip can
 \hypertarget{sec:3-1}{%
 \subsection{Design and order of operations}\label{sec:3-1}}
 
-An experiment starts with two limits: how much it may measure, and how fine a detail it seeks. The plan records both. It lists the design sites that would be measured if none could be skipped; its finest spacing sets the resolution of the map, and its size caps the measurements. The plan also carries the guarantee. A finite-sample bound on skipped sites needs a calibration sample that is exchangeable with the sites it speaks for \cite{Vovk2005}, and the plan supplies it: the sites of each level are fixed before their calibration sample is drawn, and a uniform draw from them is the only randomness the bound relies on, as in design-based survey inference (Section~\ref{sec:2}). No model of the spatial field or of the noise enters.
+An experiment starts with two limits: how much it may measure, and how fine a detail it seeks. The plan records both. It lists the design sites that would be measured if none could be skipped; its finest spacing sets the resolution of the map, and its size caps the measurements. Because the sites of each level are fixed before their calibration sample is drawn, a uniform draw from them is the only randomness the bound relies on (Section~\ref{sec:2}).
 
 Here the plan is a hierarchical Poisson-disk design \cite{Bridson2007}, laid out in nested levels of increasing density. The hierarchy serves image formation. The sites up to any depth contain all coarser ones and are spread evenly at that resolution, so each map builds on the previous one and interpolation has well-placed support. Each completed level thus gives a map at its own spacing, in which every site is either measured or predicted under a claim bounded on that level; a map for display can be drawn afterwards with any interpolator. The guarantee asks less of the plan. Any partition into levels fixed before their draws would do, such as a grid, independent uniform points, or a level drawn up from sites already measured, for example around sites found interesting. Nesting and spread set only the cost of a guarantee.
 
@@ -107,10 +107,8 @@ The coarsest levels form the seed and are measured in full. Each finer level is 
 \item
   \emph{Calibrate.} The calibration sites are measured and each is checked against the frozen prediction; the rule turns these checks into thresholds.
 \item
-  \emph{Decide.} Of the remaining sites, those covered by a claim are skipped and the others measured; every measured site joins the fit for the next level.
+  \emph{Decide.} Of the remaining sites, those covered by a claim are skipped and the others measured, in any order; every measured site joins the fit for the next level.
 \end{enumerate}
-
-Step 5 is one decision for the whole level, taken after the draw: which sites are measured, which are skipped, and under which claim. The order in which the chosen sites are then measured is free. On each level, the decision keeps the budget of the protocol: at most a share \ensuremath{\varepsilon} of the sites skipped under a false claim, with probability at least \(c\) over the calibration draw. When the budget has to hold on every level at once, the failure probability \(1 - c\) is divided among the levels when the plan is declared.
 
 \begin{figure}[tbp]
 \centering
@@ -150,7 +148,7 @@ where \(H\) counts the failing sites in a uniform draw of \(m\) from a level of 
 P\big(R_j(\hat\tau_j) \le \varepsilon\big) \ge 1 - \delta
 \]
 
-over the draw, for any score and any predictor \cite{Wilks1941,Bates2021,Angelopoulos2025}. The argument needs only a share that grows with the threshold and a uniform draw; Appendix~\ref{app:A} gives it. In words, at most a share \ensuremath{\varepsilon} of the level is skipped in error in at least a fraction \(1 - \delta\) of calibration draws on the same frozen model. This is a PAC guarantee \cite{Valiant1984,Park2020}, and it concerns the draw actually taken, in the training-conditional sense of \cite{VovkCond2013}.
+over the draw, for any score and any predictor \cite{Wilks1941,Bates2021,Angelopoulos2025}. The argument needs only a share that grows with the threshold and a uniform draw; Appendix~\ref{app:A} gives it.
 
 As an example, a level of 399 sites with \(m = 40\) and \(\varepsilon = 0.10\) is just over budget with 40 failing sites. At \(\delta = 0.25\), the rule allows \(k = 2\) failures among the calibration sites and stops at the third. The failure probability the level actually carries is \(\delta_L = P(H \le 2) = 0.206\), slightly below \(\delta\).
 
@@ -177,8 +175,6 @@ A reader of the record needs to know what each guarantee covers:
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Per level, and per plan.} Each bound concerns the design sites of one level and holds with probability \(1 - \delta_L\) over that level\textquotesingle s draw; a plan guaranteed for all levels together keeps the budget on every level with the confidence of the protocol.
-\item
   \textbf{Share of the level.} The share counts every site of the level, measured or skipped; the share of skipped sites that are wrong is larger and is reported beside it (Table~\ref{tab:3}).
 \item
   \textbf{Count, not place.} The bound limits how many skips fail and leaves their location open; skip errors can gather, and when sites of interest are rare a level can meet its budget while losing many of them (Section~\ref{sec:5-5}).
@@ -190,12 +186,10 @@ A reader of the record needs to know what each guarantee covers:
 
 Two further statements come from the same draw. The share of skip errors among the skipped sites, rather than among all sites of the level, is bounded in Appendix~\ref{app:C}. The calibration labels also bound the share of the level that the map from coarser levels predicts outside tolerance (SI 9).
 
-Every site of a level carries its reason. A site was measured because the plan placed it in the seed, because the draw placed it in the calibration sample, or because no claim covered it under the thresholds frozen for its level. A site was skipped under the claim that covered it. The reasons are exact, fixed at the time of decision, and can be replayed; a measured site that hindsight finds predictable counts as a cost of the guarantee.
-
 \hypertarget{sec:3-6}{%
 \subsection{An audit of the finished map}\label{sec:3-6}}
 
-A campaign ends with a map, and the map needs a statement of its own. After the last level, an audit sample drawn uniformly from the skipped sites is measured and kept out of the map. Through the exact hypergeometric limit of SI 9, its failures bound how many skipped sites the map predicts outside tolerance. The bound covers every skipped site of the run at one confidence, provided the map, its interpolator and any strata are fixed before the draw; strata give one bound each, combined by splitting the confidence among them. With no failure among \(n_a\) audit sites, the bound on the share is about \(1 - (1 - c)^{1/n_a}\), or 1.6 \% for 100 sites at confidence 0.80. Measured sites are taken as correct, so drift carried by the measurements escapes the audit, and the absence of drift has to hold until the audit is measured. The audit comes last: measuring more and auditing again needs a fresh sample and a split confidence, or a sequential bound \cite{WaudbySmith2020}. Audit sites may join the delivered map afterwards, and the bound then refers to the map without them. Design-based accuracy assessment of land-cover maps rests on the same kind of probability sample \cite{Olofsson2014}, and weighting the audit by a model\textquotesingle s predicted failures, as in active testing \cite{Kossen2021} or prediction-powered inference \cite{AngelopoulosPPI2023}, could tighten the bound.
+A campaign ends with a map, and the map needs a statement of its own. After the last level, an audit sample drawn uniformly from the skipped sites is measured and kept out of the map. Through the exact hypergeometric limit of SI 9, its failures bound how many skipped sites the map predicts outside tolerance. The bound covers every skipped site of the run at one confidence, provided the map, its interpolator and any strata are fixed before the draw; strata give one bound each, combined by splitting the confidence among them. With no failure among \(n_a\) audit sites, the bound on the share is about \(1 - (1 - c)^{1/n_a}\), or 1.6 \% for 100 sites at confidence 0.80. Measured sites are taken as correct, so drift carried by the measurements escapes the audit, and the absence of drift has to hold until the audit is measured. The audit comes last: measuring more and auditing again needs a fresh sample and a split confidence, or a sequential bound \cite{WaudbySmith2020}. Audit sites may join the delivered map afterwards, and the bound then refers to the map without them.
 
 \hypertarget{sec:4}{%
 \section{Experiments}\label{sec:4}}
@@ -457,7 +451,7 @@ A guarantee is stated for one acceptance metric, and the metric deserves the sam
 \hypertarget{extensions}{%
 \subsection{Extensions}\label{extensions}}
 
-An audit can sit over any campaign, whatever its rule, at the cost of its sample (Section~\ref{sec:5-6}). A guarantee on each level can sit over any campaign that fixes its proposals for a level before the draw. The proposals of an acquisition-driven Gaussian process, for example, enter as a frozen score, and within an action the remaining sites can follow the shortest path of the instrument. Costs here are counted in sites. At an instrument, each level adds a second pass, because the calibration sample has to be measured and reduced before the rest is decided, and a fast raster of the whole plan may then compete with scattered single measurements.
+An audit can sit over any campaign, whatever its rule, at the cost of its sample (Section~\ref{sec:5-6}). Design-based accuracy assessment of land-cover maps rests on the same kind of probability sample \cite{Olofsson2014}, and weighting the audit by a model\textquotesingle s predicted failures, as in active testing \cite{Kossen2021} or prediction-powered inference \cite{AngelopoulosPPI2023}, could tighten the bound. A guarantee on each level can sit over any campaign that fixes its proposals for a level before the draw. The proposals of an acquisition-driven Gaussian process, for example, enter as a frozen score, and within an action the remaining sites can follow the shortest path of the instrument. Costs here are counted in sites. At an instrument, each level adds a second pass, because the calibration sample has to be measured and reduced before the rest is decided, and a fast raster of the whole plan may then compete with scattered single measurements.
 
 Any rate that counts sites can be bounded, and ratios such as the share of skips that are wrong are controlled through conformal p-values \cite{Jin2023}. Every such statement rests on two conditions: the calibration sites are an exchangeable draw from the population the statement concerns, with a Mondrian category fixed before the draw taking the place of the level \cite{Vovk2005}, and the rule is non-anticipating (Section~\ref{sec:3-1}). For a bounded loss graded by the size of an error, confidence sequences for sampling without replacement \cite{WaudbySmith2020} give a bound of the same kind, and would let calibration stop as soon as the bound is settled. The design needs only a fixed plan, a claim that can be checked by measuring, and a uniform draw. It therefore applies beyond the beamline, for example to autonomous synthesis, to campaigns of electronic-structure calculations, and to agents that choose which computations to run. Optimisation is the natural next case. Reweighting by the known selection mechanism \cite{Tibshirani2019,Fannjiang2022,Barber2023}, online control of a long-run rate \cite{Gibbs2021}, and level sets, each a mapping problem with a threshold fixed before its draw \cite{CerouGuyader2007,Gotovos2013}, offer routes to a bound.
 
