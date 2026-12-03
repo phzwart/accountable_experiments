@@ -36,9 +36,11 @@ def main():
     # IR
     img, _ = FD.ir_amide()
     ax = axs[0, 0]
-    im = ax.imshow(img, origin="lower", cmap="viridis", extent=(-0.5, img.shape[1] - 0.5, -0.5, img.shape[0] - 0.5),
+    # rotated 90° clockwise to fill the panel: y runs to the right, x runs downwards
+    im = ax.imshow(img.T, origin="upper", cmap="viridis",
+                   extent=(-0.5, img.shape[0] - 0.5, img.shape[1] - 0.5, -0.5),
                    vmin=0, vmax=np.nanpercentile(img, 99.5))
-    ax.set_xlabel("x (µm)"); ax.set_ylabel("y (µm)")
+    ax.set_xlabel("y (µm)"); ax.set_ylabel("x (µm)")
     ax.set_title("(a) IR map: amide I", loc="left", fontsize=8)
     bar(im, ax, "absorbance")
     FC.ir_panels(axs[0, 1:])
