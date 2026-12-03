@@ -149,7 +149,11 @@ def saxs_panels(axs):
     strong = It > 0.05 * It.max(1, keepdims=True)
     dev = np.where(strong, np.abs(Ih - It) / tolm, 0).max(1)
     bad = np.flatnonzero(np.isfinite(sc) & out & (dev > 3) & (dev < 8))
-    pick = [ok[np.argmin(np.abs(sc[ok] - 0.5))], bad[np.argmax(dev[bad])]]
+    # an accepted site that reads as accepted: mean deviation near 0.5, and the prediction inside the
+    # band on most channels (smallest peak deviation among the accepted sites with 0.3 <= score <= 0.7)
+    mid = ok[(sc[ok] >= 0.3) & (sc[ok] <= 0.7)]
+    pick = [mid[np.argmin(dev[mid])] if len(mid) else ok[np.argmin(np.abs(sc[ok] - 0.5))],
+            bad[np.argmax(dev[bad])]]
     for ax, i, lab in zip(axs, pick, ("accepted", "rejected")):
         tol = SAXS_TOL * np.abs(It[i]) + SAXS_TOL
         ax.axhspan(-1, 1, color=BLUE, alpha=0.25, lw=0, zorder=0)

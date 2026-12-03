@@ -18,6 +18,7 @@ Kernels: 'fitted' (white-noise level fitted by marginal likelihood, as elsewhere
 
     PYTHONPATH=$PWD:$PWD/src python experiments/paired_gp.py KERNEL DRIVER START N
 """
+import os
 import json
 import sys
 from pathlib import Path
@@ -31,7 +32,7 @@ from experiments.staged_gp_designs import make_design
 from experiments.uncertified_gp import TOL
 
 EPS, CONF, M, SEED_MAX, D = 0.20, 0.80, 40, 3, 2000
-OUT = Path("results/revision2/paired_gp.jsonl")
+OUT = Path(os.environ.get("PAIRED_OUT", "results/revision2/paired_gp.jsonl"))
 
 
 def fit(X, y, kernel):

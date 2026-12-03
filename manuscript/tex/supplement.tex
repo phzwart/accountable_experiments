@@ -90,7 +90,7 @@ In every rule, the length scale of a level is fixed from the measured set before
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
-\caption{Length scales and nuggets over all guaranteed levels and 20 campaigns (matched-quantile rule), in design units (the unit square; for the IR map, micrometres divided by 41, so 0.024 corresponds to 1 \ensuremath{\mu}m). Median, with the range in parentheses. For the local-spacing rule the entry is the median local length scale over measured sites.}\label{tab:S1.1}\\
+\caption{Length scales and nuggets over all guaranteed levels and 20 campaigns (joint-threshold rule), in design units (the unit square; for the IR map, micrometres divided by 41, so 0.024 corresponds to 1 \ensuremath{\mu}m). Median, with the range in parentheses. For the local-spacing rule the entry is the median local length scale over measured sites.}\label{tab:S1.1}\\
 
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -224,7 +224,7 @@ share above 0.04
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
-\caption{Cost of the NaCl protocol against tolerance and budget, matched-quantile rule with natural-neighbour prediction at confidence 0.80, 50 campaigns each. Shares are of the sites of levels 3 to 6.}\label{tab:S2.2}\\
+\caption{Cost of the NaCl protocol against tolerance and budget, joint-threshold rule with natural-neighbour prediction at confidence 0.80, 50 campaigns each. Shares are of the sites of levels 3 to 6.}\label{tab:S2.2}\\
 
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -323,7 +323,7 @@ Design sites
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Per-claim budgets
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Matched-quantile rule
+Joint-threshold rule
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Priority rule
 \end{minipage} \\
@@ -345,7 +345,7 @@ Synthetic map (\(R_E \le 0.10\) at 0.80, one claim) & 2118 & 932 \ensuremath{\pm
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
-\caption{Sites measured for each interpolation scheme under the matched-quantile rule, at the same nominal guarantees. Same data as Fig. 6. The tight IR tolerance is \ensuremath{\pm}(10 \% + 0.01) absorbance with interest at 0.02; the last row uses the interpolation claim alone.}\label{tab:S3.2}\\
+\caption{Sites measured for each interpolation scheme under the joint-threshold rule, at the same nominal guarantees. Same data as Fig. 6. The tight IR tolerance is \ensuremath{\pm}(10 \% + 0.01) absorbance with interest at 0.02; the last row uses the interpolation claim alone.}\label{tab:S3.2}\\
 
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -384,11 +384,11 @@ Dataset & Form & Informed scores & Random scores \\
 \bottomrule\noalign{}
 \endlastfoot
 IR map & Per-claim budgets & 262 \ensuremath{\pm} 28 & 335 \ensuremath{\pm} 84 \\
-IR map & Matched-quantile rule & 295 \ensuremath{\pm} 53 & 716 \ensuremath{\pm} 71 \\
+IR map & Joint-threshold rule & 295 \ensuremath{\pm} 53 & 716 \ensuremath{\pm} 71 \\
 IR map & Priority rule & 327 \ensuremath{\pm} 80 & 817 \ensuremath{\pm} 49 \\
-IR map, tight & Matched-quantile rule & 621 \ensuremath{\pm} 70 & 871 \ensuremath{\pm} 31 \\
+IR map, tight & Joint-threshold rule & 621 \ensuremath{\pm} 70 & 871 \ensuremath{\pm} 31 \\
 NaCl scan & Per-claim budgets & 719 \ensuremath{\pm} 60 & 928 \ensuremath{\pm} 45 \\
-NaCl scan & Matched-quantile rule & 614 \ensuremath{\pm} 56 & 861 \ensuremath{\pm} 50 \\
+NaCl scan & Joint-threshold rule & 614 \ensuremath{\pm} 56 & 861 \ensuremath{\pm} 50 \\
 NaCl scan & Priority rule & 678 \ensuremath{\pm} 39 & 874 \ensuremath{\pm} 49 \\
 Synthetic map & One claim (all forms) & 932 \ensuremath{\pm} 223 & 1578 \ensuremath{\pm} 248 \\
 \end{longtable}
@@ -404,7 +404,7 @@ Synthetic map & One claim (all forms) & 932 \ensuremath{\pm} 223 & 1578 \ensurem
 \subsection*{Forms of guarantee and random scores compared}\label{forms-of-guarantee-and-random-scores-compared}}
 \addcontentsline{toc}{subsection}{Forms of guarantee and random scores compared}
 
-Every form of Table S4.3 kept its guarantee on the two maps with two claims at one nominal statement on the shared event, \(R_E \le 0.10\) at confidence 0.75 for IR and \(R_E \le 0.20\) at 0.80 for NaCl (Fig. S3; Table S3.1); with the one claim of the synthetic map the forms coincide. The shared rate exceeded its budget in 0, 49 and 49 of 1000 level checks for the per-claim form, the matched-quantile rule and the priority rule on IR, and in 9, 112 and 123 of 1000 on NaCl. No form was the least expensive on all three maps: the per-claim form measured 262 \ensuremath{\pm} 28 of 959 sites on IR against 295 \ensuremath{\pm} 53 for the matched-quantile rule, and the matched-quantile rule 614 \ensuremath{\pm} 56 of 1071 on NaCl against 678 to 719. The sequential rule of an earlier analysis of the IR map, which sets the interpolation threshold on the calibration sites left uncovered by the interest threshold, exceeded \(R_E = 0.10\) in 28.8 \% of 4000 draws; the priority rule, which fixes the same preference in advance, did so in 20.5 \%, at a picked failure probability of 20.6 \%.
+Every form of Table S4.3 kept its guarantee on the two maps with two claims at one nominal statement on the shared event, \(R_E \le 0.10\) at confidence 0.75 for IR and \(R_E \le 0.20\) at 0.80 for NaCl (Fig. S3; Table S3.1); with the one claim of the synthetic map the forms coincide. The shared rate exceeded its budget in 0, 49 and 49 of 1000 level checks for the per-claim form, the joint-threshold rule and the priority rule on IR, and in 9, 112 and 123 of 1000 on NaCl. No form was the least expensive on all three maps: the per-claim form measured 262 \ensuremath{\pm} 28 of 959 sites on IR against 295 \ensuremath{\pm} 53 for the joint-threshold rule, and the joint-threshold rule 614 \ensuremath{\pm} 56 of 1071 on NaCl against 678 to 719. The sequential rule of an earlier analysis of the IR map, which sets the interpolation threshold on the calibration sites left uncovered by the interest threshold, exceeded \(R_E = 0.10\) in 28.8 \% of 4000 draws; the priority rule, which fixes the same preference in advance, did so in 20.5 \%, at a picked failure probability of 20.6 \%.
 
 With random scores, an independent uniform weight per site and claim, the shared rate exceeded its budget in 168 of 1000 level checks on IR, 194 of 1000 on IR at the tight tolerance, 127 of 1000 on NaCl and 149 of 1500 on the synthetic map, at nominal failure probabilities of 0.25, 0.25, 0.20 and 0.20 (Table S3.3).
 
@@ -416,7 +416,7 @@ With random scores, an independent uniform weight per site and claim, the shared
 \subsection*{SI 4.1 Interface for a form of guarantee}\label{si-4.1-interface-for-a-form-of-guarantee}}
 \addcontentsline{toc}{subsection}{SI 4.1 Interface for a form of guarantee}
 
-A form of guarantee is a budget policy in the \texttt{accountable} package. It implements \texttt{decide(LevelData)\ -\textgreater{}\ PolicyDecision} and registers a name with \texttt{@register("name")}. The forms in the main text are the policies \texttt{separate} (per-claim budgets), \texttt{nested\_path} (matched-quantile rule) and \texttt{priority\_path} (priority rule); \texttt{ltt\_conditional} gives the conditional rate of Appendix C.
+A form of guarantee is a budget policy in the \texttt{accountable} package. It implements \texttt{decide(LevelData)\ -\textgreater{}\ PolicyDecision} and registers a name with \texttt{@register("name")}. The forms in the main text are the policies \texttt{separate} (per-claim budgets), \texttt{nested\_path} (joint-threshold rule) and \texttt{priority\_path} (priority rule); \texttt{ltt\_conditional} gives the conditional rate of Appendix C.
 
 A policy keeps three conditions.
 
@@ -469,7 +469,7 @@ Informative
 Per-claim budgets & \(R_{\mathrm{interest}} \le 0.10\) & 0.10 & 0.039 & 0.047 \\
 & \(R_{\mathrm{interp}} \le 0.10\) & 0.10 & 0.036 & 0.027 \\
 & \(R_E \le 0.20\) & 0.20 & 0.010 & 0.004 \\
-Matched-quantile rule & \(R_E \le 0.10\) & 0.10 & 0.047 & 0.045 \\
+Joint-threshold rule & \(R_E \le 0.10\) & 0.10 & 0.047 & 0.045 \\
 Priority rule, interest first & \(R_E \le 0.10\) & 0.10 & 0.039 & 0.047 \\
 Priority rule, interpolation first & \(R_E \le 0.10\) & 0.10 & 0.036 & 0.027 \\
 Plug-in rule (counterexample) & \(R_{\mathrm{interp}} \le 0.10\) & 0.10 & 0.554 & 0.515 \\
@@ -482,7 +482,7 @@ The plug-in rule takes the largest threshold whose empirical calibration rate st
 \subsection*{SI 4.3 Worked example: the priority rule}\label{si-4.3-worked-example-the-priority-rule}}
 \addcontentsline{toc}{subsection}{SI 4.3 Worked example: the priority rule}
 
-The priority rule subclasses the matched-quantile rule and replaces only the entry times: claim \(i\) in the order sweeps its own score quantiles over \(\lambda \in (i, i + 1]\) (Appendix B.2). The order is a setting, so the family is fixed before the draw and Proposition B.2 applies without change. The implementation is about thirty lines. Unit tests check that the priority rule with one claim gives the same covers as the single-claim rule, and that both orders pass the acceptance check.
+The priority rule subclasses the joint-threshold rule and replaces only the entry times: claim \(i\) in the order sweeps its own score quantiles over \(\lambda \in (i, i + 1]\) (Appendix B.2). The order is a setting, so the family is fixed before the draw and Proposition B.2 applies without change. The implementation is about thirty lines. Unit tests check that the priority rule with one claim gives the same covers as the single-claim rule, and that both orders pass the acceptance check.
 
 \hypertarget{si-4.4-software-tests-and-reproduction}{%
 \subsection*{SI 4.4 Software, tests and reproduction}\label{si-4.4-software-tests-and-reproduction}}
@@ -511,7 +511,7 @@ Meaning
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{ir}, \texttt{ir\_\allowbreak{}tight}, \texttt{nacl\_\allowbreak{}fwhm}, \texttt{syn\_\allowbreak{}env}, \texttt{syn\_\allowbreak{}peak\_\allowbreak{}2cert} & IR map at the original and the tight tolerance; NaCl scan, width claim; synthetic map, full-profile claim alone (main text); synthetic map, peak and interest claims (variant of SI 6.2) \\
-\texttt{separate}, \texttt{nested}, \texttt{priority} & per-claim budgets, matched-quantile rule, priority rule (Section 3.4) \\
+\texttt{separate}, \texttt{nested}, \texttt{priority} & per-claim budgets, joint-threshold rule, priority rule (Section 3.4) \\
 \texttt{watson}, \texttt{sibson} & natural-neighbour (Sibson) interpolation with the logistic score; \texttt{watson} names the construction of the weights \\
 \texttt{gp\_\allowbreak{}mle}, \texttt{gp\_\allowbreak{}design}, \texttt{gp\_\allowbreak{}nonstationary} & Gaussian-process interpolation, length scale by maximum likelihood, by design spacing, by local spacing \\
 \texttt{random} & random scores for every claim \\
@@ -533,7 +533,7 @@ P\big(R_E \le \varepsilon_a + \varepsilon_b\big) \ge 1 - \delta_a - \delta_b
 
 alongside a separate guarantee for each claim. The split leaves each claim a smaller budget at a higher confidence. Once \(\varepsilon_j\) falls below \(\varepsilon_{\min}\), no threshold exists and the level is measured in full.
 
-\textbf{One budget along a path.} A single budget spends all of \(\varepsilon\) and \(\delta\) on \(R_E\). Two thresholds cannot be read off one draw by an order statistic, and Learn-then-Test supplies the remedy: search a family of thresholds fixed before any label is seen \cite{Angelopoulos2025}. Here the family is a path \(\lambda \mapsto (\tau_a(\lambda), \tau_b(\lambda))\), built from the frozen scores alone, along which both thresholds rise. The skip-error sets along such a path are nested, \(R_E(\lambda)\) grows with \(\lambda\), and the rule of Section 3.3 of the main text applies with \(\lambda\) in place of the threshold (Appendix B). Two paths are used. The matched-quantile rule moves both thresholds through matching quantiles of their scores on the level. The priority rule admits the claims in a set order: the first claim sweeps its quantiles before the second moves. A preference between the claims thereby enters the decision with the guarantee intact.
+\textbf{One budget along a path.} A single budget spends all of \(\varepsilon\) and \(\delta\) on \(R_E\). Two thresholds cannot be read off one draw by an order statistic, and Learn-then-Test supplies the remedy: search a family of thresholds fixed before any label is seen \cite{Angelopoulos2025}. Here the family is a path \(\lambda \mapsto (\tau_a(\lambda), \tau_b(\lambda))\), built from the frozen scores alone, along which both thresholds rise. The skip-error sets along such a path are nested, \(R_E(\lambda)\) grows with \(\lambda\), and the rule of Section 3.3 of the main text applies with \(\lambda\) in place of the threshold (Appendix B). Two paths are used. The joint-threshold rule moves both thresholds through matching quantiles of their scores on the level. The priority rule admits the claims in a set order: the first claim sweeps its quantiles before the second moves. A preference between the claims thereby enters the decision with the guarantee intact.
 
 \textbf{Further forms.} Any rule built from scores frozen before the draw, a uniform calibration draw and a family of thresholds fixed before the labels are known inherits a finite-sample guarantee, including a bound on a conditional rate (Appendix C). A label-conditional statement protects the sites of interest: given their number, the calibration sites of interest are a uniform draw from those of the level, and the rule of Section 3.3 of the main text, with the worst case over their unknown total, limits the share skipped under the no-interest claim \cite{Vovk2005,Sadinle2019,Tong2018}; a cover so restricted keeps every bound on a rate counted over the level, provided the budget it frees is not spent again on the same draw (Appendix B.3). The statement bounds a share of the sites of interest, not where the lost ones lie, and holds per level; with the shared bound on the same draw, both hold with probability at least \(1 - \delta_L - \delta_Z\), where \(\delta_Z\) is the failure probability of the conditional statement. Table S4.3 summarises the forms; Section SI 4.2 gives the Monte Carlo acceptance check every form passes.
 
@@ -563,7 +563,7 @@ Suited to
 \bottomrule\noalign{}
 \endlastfoot
 Per-claim budgets & \(R_a \le \varepsilon_a\) and \(R_b \le \varepsilon_b\); hence \(R_E \le \varepsilon_a + \varepsilon_b\) at \(1 - \delta_a - \delta_b\) & Split between the claims & Budget per claim; no threshold once \(\varepsilon_j < \varepsilon_{\min}\) & Reporting how often each reason for skipping fails \\
-Matched-quantile rule & \(R_E \le \varepsilon\) at \(1 - \delta\) & Whole budget on \(R_E\) & Guarantee per claim; path shape set in advance & Bounding how often any skip fails \\
+Joint-threshold rule & \(R_E \le \varepsilon\) at \(1 - \delta\) & Whole budget on \(R_E\) & Guarantee per claim; path shape set in advance & Bounding how often any skip fails \\
 Priority rule & \(R_E \le \varepsilon\) at \(1 - \delta\) & Whole budget on \(R_E\), spent on the claims in order & Guarantee per claim; a later claim may receive no budget & A set preference between the claims \\
 Conditional rate (Appendix C) & Failure rate among sites skipped by one claim \(\le \varepsilon_C\) at \(1 - \delta\) & One claim & Coverage at small \(m\): at \(m = 40\) it guarantees nothing or more than half a level & Large calibration samples \\
 \end{longtable}
@@ -887,7 +887,7 @@ Plans guaranteed for all levels together exceeded the budget on 1, 27 and 16 lev
 
 A skip claims that a prediction meets an acceptance metric, and the choice of metric is part of the guarantee. This section measures how the metric changes the measurements spent, the attainment of the bound and the place where skip errors fall. The guarantee itself does not depend on the metric (Appendix A).
 
-\textbf{Set-up.} - \textbf{Campaigns.} The interpolation claim alone, with the matched-quantile rule and natural-neighbour interpolation. Budgets as in Section 5: \(R_E \le 0.10\) at confidence 0.75 for the IR map, \(R_E \le 0.20\) at confidence 0.80 for the NaCl scan and the synthetic map. 50 campaigns per metric (random states 0--49). - \textbf{What changes.} Only the acceptance metric. - \textbf{Signal sites.} Sites marked by the dataset\textquotesingle s interest label: absorbance above 0.1 for IR, the (200) line present for NaCl, a dominant peak at least five times its local baseline for the synthetic map. The label distinguishes signal from background here and plays no part in the decisions.
+\textbf{Set-up.} - \textbf{Campaigns.} The interpolation claim alone, with the joint-threshold rule and natural-neighbour interpolation. Budgets as in Section 5: \(R_E \le 0.10\) at confidence 0.75 for the IR map, \(R_E \le 0.20\) at confidence 0.80 for the NaCl scan and the synthetic map. 50 campaigns per metric (random states 0--49). - \textbf{What changes.} Only the acceptance metric. - \textbf{Signal sites.} Sites marked by the dataset\textquotesingle s interest label: absorbance above 0.1 for IR, the (200) line present for NaCl, a dominant peak at least five times its local baseline for the synthetic map. The label distinguishes signal from background here and plays no part in the decisions.
 
 \textbf{Metrics.}
 
@@ -1048,14 +1048,14 @@ Scripts and data: SI 4; summary in the run record, under the analysis of the met
 
 This section uses a variant of the synthetic map with two claims: interest, a dominant peak at least five times its local baseline, and interpolation of the dominant-peak position and width (0.005 and 0.001 \AA{}\ensuremath{^{-1}}), at a budget of 0.20 and confidence 0.80. The main text uses the interpolation claim alone on the full profile; the records of this variant are kept in the run record and the archive of SI 5.
 
-The skip errors of the synthetic map cluster in composition. The analysis below uses the matched-quantile rule with natural-neighbour interpolation at a budget of 0.20 and confidence 0.80; the score variants were run on the first 60 campaigns.
+The skip errors of the synthetic map cluster in composition. The analysis below uses the joint-threshold rule with natural-neighbour interpolation at a budget of 0.20 and confidence 0.80; the score variants were run on the first 60 campaigns.
 
 \begin{itemize}
 \tightlist
 \item
   \textbf{The guarantee held.} The record shows 161 exceedances in 1,500 level checks, against 170 allowed by the picked failure probabilities. The calibration draw is uniform within each level, so spatial correlation of the labels leaves it exchangeable with its level.
 \item
-  \textbf{The budget sets the count, the score the location.} Three interest scores gave about the same number of skip errors per campaign (Table S6.3). The matched-quantile rule raises its threshold until the calibration draw reaches its allowed failures, so the budget is spent whatever the score; only the sites it is spent on change.
+  \textbf{The budget sets the count, the score the location.} Three interest scores gave about the same number of skip errors per campaign (Table S6.3). The joint-threshold rule raises its threshold until the calibration draw reaches its allowed failures, so the budget is spent whatever the score; only the sites it is spent on change.
 \item
   \textbf{The recorded score depends on signal shape.} The interest label asks for a dominant peak rising above its local baseline by at least five times that baseline, a relative criterion; call the height above baseline divided by the baseline the peak-to-baseline ratio. The recorded score uses the absolute height above baseline. The broad correlation peak of the micellar phase has a high ratio to its baseline and a small absolute height (median 0.43, against 5.5 for the Bragg peaks of the ordered phases). The score therefore ranks interesting micellar sites low, and 75 \% of the wrong interest skips fall in that phase. The interpolated spectrum predicted a peak of at least five times baseline at 91 \% of these sites: the prediction was right and the score misread it.
 \item
@@ -1223,7 +1223,7 @@ On IR, 73 sites form the seed, so a campaign at 73 measured sites skipped every 
 \subsection*{S7.3 Guaranteed campaigns at several budgets}\label{s7.3-guaranteed-campaigns-at-several-budgets}}
 \addcontentsline{toc}{subsection}{S7.3 Guaranteed campaigns at several budgets}
 
-For Fig. 4 the matched-quantile rule was run at budgets \(\varepsilon\) of 0.05, 0.10, 0.20 and 0.30 on the shared skip-error rate, at the confidences of Section 4.3, with natural-neighbour prediction (20 campaigns per budget) and Gaussian-process prediction with the length scale by maximum likelihood (8 campaigns per budget, 4 on the synthetic map).
+For Fig. 4 the joint-threshold rule was run at budgets \(\varepsilon\) of 0.05, 0.10, 0.20 and 0.30 on the shared skip-error rate, at the confidences of Section 4.3, with natural-neighbour prediction (20 campaigns per budget) and Gaussian-process prediction with the length scale by maximum likelihood (8 campaigns per budget, 4 on the synthetic map).
 
 {\renewcommand{\thetable}{S7.3}\small
 \begin{longtable}[]{@{}
@@ -1276,7 +1276,7 @@ On IR, 233 sites is the floor: 73 seed sites and 160 calibration draws. Above a 
 
 The comparison of Fig. 1 holds design, model, ranking and calibration sample fixed and varies only the cut on the sites left after calibration (Section 4.3). Designs are drawn with the hierarchical Poisson-disk sampler at radii 0.2/\ensuremath{\surd}2\^{}l mm for levels l = 0 to 6, corners forced, and snapped to the NaCl raster (seeds 1000 to 1079); levels 0 to 3 form the seed. Each round fits two Gaussian processes on all sites measured so far: presence of the (200) line, regressed as 0 or 1 and clipped to {[}0, 1{]}, and the logarithm of its width at measured sites that hold the line. Both use a squared-exponential kernel with an output scale and a white-noise term, outputs standardised, two restarts of the optimiser. A site is predicted to hold the line when the presence prediction is at least 0.5. Its probability of a skip error is one minus the product of the presence prediction and the predictive probability that the width lies within the tolerance when the line is predicted, and the presence prediction otherwise. The calibration sample of 40 sites is drawn with its own random stream, identical in both cuts of a design.
 
-The uncertainty of the model is turned into a statement on the number of skip errors by 2000 joint draws: presence is drawn site by site with the predicted probability, and log width jointly over the remaining sites from the full predictive covariance. The cut is the longest prefix of the ranking for which at least 80 \% of the draws stay within \(\lfloor 0.2 N \rfloor\) skip errors, \(N\) the size of the round, and the stated rate is the 80 \% quantile of the draws at that prefix, divided by \(N\). The conformal cut scans thresholds on the same probability in increasing order and keeps the largest for which the exact hypergeometric upper limit at confidence 0.80 on the number of failures in the round, given the calibration failures below the threshold, less those failures, is at most \(\lfloor 0.2 N \rfloor\); the stated rate is that difference divided by \(N\). A cut keeps its rate in a campaign when the realised skip errors among the sites it skips, divided by \(N\), are at most its stated rate. Presence is regressed on 0 and 1 for speed; a classifier would change the ranking and the model\textquotesingle s statement and leave the conformal guarantee unchanged.
+The probabilities of the model are turned into a statement on the number of skip errors by taking them as independent, so that the count of skip errors among the skipped sites follows a Poisson-binomial distribution \cite{Hoeffding1956}. The cut skips every site whose probability of a skip error is at most a threshold \(\alpha\), with \(\alpha\) the largest value for which this count stays within \(\lfloor 0.2 N \rfloor\) with probability at least 0.80, \(N\) the size of the round; the stated rate is the 80 \% quantile of the count at that threshold, divided by \(N\). A variant that draws presence site by site and log width jointly from the full predictive covariance (2000 draws) gave the same picture: 88 / 99 / 100, 74 / 69 / 89 and 0 / 0 / 0 \% of campaigns within rate for the three kernels. The conformal cut scans thresholds on the same probability in increasing order and keeps the largest for which the exact hypergeometric upper limit at confidence 0.80 on the number of failures in the round, given the calibration failures below the threshold, less those failures, is at most \(\lfloor 0.2 N \rfloor\); the stated rate is that difference divided by \(N\). A cut keeps its rate in a campaign when the realised skip errors among the sites it skips, divided by \(N\), are at most its stated rate. Presence is regressed on 0 and 1 for speed; a classifier would change the ranking and the model\textquotesingle s statement and leave the conformal guarantee unchanged.
 
 The three kernels differ only in two settings. With the noise level fitted, the white-noise term is optimised between 10\ensuremath{^{-}}\ensuremath{^{4}} and 10 of the standardised variance. With the noise fixed, the term is held at 10\ensuremath{^{-}}\ensuremath{^{4}}. With the long length scale, the term is held at 10\ensuremath{^{-}}\ensuremath{^{4}} and the length scale bounded below by 1 mm; maximum likelihood with the noise fitted gives about 0.23 mm. The random predictor copies, for each site of a round, the presence and width of a measured site chosen uniformly at random and ranks the sites by independent uniform numbers.
 
@@ -1308,17 +1308,17 @@ measured
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-noise level fitted & model & model & 87.5 / 98.8 / 100.0 & 21 of 68 / 40 of 150 / 76 of 314 & 543 \\
-& model & thresholds & 77.5 / 85.0 / 81.2 & 20 of 65 / 38 of 143 / 66 of 287 & 543 \\
-& thresholds & model & 87.5 / 97.5 / 100.0 & 21 of 68 / 40 of 150 / 77 of 316 & 580 \\
+noise level fitted & model & model & 86.2 / 98.8 / 100.0 & 21 of 68 / 40 of 149 / 76 of 314 & 543 \\
+& model & thresholds & 77.5 / 85.0 / 82.5 & 20 of 65 / 38 of 144 / 66 of 288 & 543 \\
+& thresholds & model & 86.2 / 97.5 / 100.0 & 21 of 68 / 40 of 150 / 77 of 317 & 580 \\
 & thresholds & thresholds & 77.5 / 83.8 / 82.5 & 20 of 65 / 38 of 144 / 66 of 286 & 580 \\
-noise fixed at 10\ensuremath{^{-}}\ensuremath{^{4}} & model & model & 73.8 / 68.8 / 88.8 & 24 of 75 / 50 of 165 / 93 of 336 & 500 \\
-& model & thresholds & 82.5 / 81.2 / 88.8 & 19 of 61 / 37 of 132 / 66 of 269 & 500 \\
-& thresholds & model & 73.8 / 77.5 / 85.0 & 24 of 75 / 49 of 163 / 94 of 338 & 619 \\
+noise fixed at 10\ensuremath{^{-}}\ensuremath{^{4}} & model & model & 73.8 / 67.5 / 88.8 & 25 of 75 / 50 of 164 / 92 of 336 & 500 \\
+& model & thresholds & 82.5 / 81.2 / 88.8 & 19 of 61 / 37 of 132 / 67 of 271 & 500 \\
+& thresholds & model & 73.8 / 78.8 / 85.0 & 25 of 75 / 49 of 163 / 94 of 338 & 619 \\
 & thresholds & thresholds & 82.5 / 88.8 / 88.8 & 19 of 61 / 35 of 129 / 65 of 266 & 619 \\
-length scale \ensuremath{\ge} 1 mm & model & model & 0.0 / 0.0 / 0.0 & 42 of 93 / 102 of 222 / 204 of 443 & 317 \\
-& model & thresholds & 87.5 / 77.5 / 83.8 & 19 of 53 / 38 of 108 / 69 of 206 & 317 \\
-& thresholds & model & 0.0 / 0.0 / 0.0 & 42 of 93 / 104 of 222 / 229 of 447 & 723 \\
+length scale \ensuremath{\ge} 1 mm & model & model & 0.0 / 0.0 / 0.0 & 42 of 93 / 102 of 222 / 207 of 447 & 313 \\
+& model & thresholds & 87.5 / 77.5 / 87.5 & 19 of 53 / 38 of 108 / 69 of 206 & 313 \\
+& thresholds & model & 0.0 / 0.0 / 0.0 & 42 of 93 / 105 of 223 / 232 of 450 & 723 \\
 & thresholds & thresholds & 87.5 / 81.2 / 77.5 & 19 of 53 / 36 of 103 / 72 of 196 & 723 \\
 random predictor & thresholds & thresholds & 80.0 / 78.8 / 82.5 & 21 of 31 / 38 of 56 / 67 of 97 & 891 \\
 \end{longtable}
@@ -1351,9 +1351,9 @@ random set of equal size
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-noise level fitted & model & 538 & 25.9 (5.3) & 26.9 (6.2) \\
+noise level fitted & model & 538 & 26.0 (5.3) & 27.2 (6.2) \\
 & thresholds & 562 & 26.0 (5.3) & 27.3 (6.1) \\
-length scale \ensuremath{\ge} 1 mm & model & 312 & 29.9 (7.7) & 30.5 (8.2) \\
+length scale \ensuremath{\ge} 1 mm & model & 309 & 30.0 (7.7) & 30.6 (8.4) \\
 & thresholds & 720 & 24.0 (4.7) & 25.3 (5.1) \\
 \end{longtable}
 }
@@ -1536,7 +1536,7 @@ No independence between the two statements is needed.
 \section*{SI 10. Checks beyond the level}\label{si-10.-checks-beyond-the-level}}
 \addcontentsline{toc}{section}{SI 10. Checks beyond the level}
 
-The studies below extend the run record of SI 5 in four directions: a bound on the sites of interest lost, drift during a campaign, an audit of the finished map, and the cost of a protocol against its calibration size and confidence. Every study uses the matched-quantile rule with natural-neighbour interpolation and the budgets of Table 3 unless stated otherwise.
+The studies below extend the run record of SI 5 in four directions: a bound on the sites of interest lost, drift during a campaign, an audit of the finished map, and the cost of a protocol against its calibration size and confidence. Every study uses the joint-threshold rule with natural-neighbour interpolation and the budgets of Table 3 unless stated otherwise.
 
 \hypertarget{si-10.1-a-label-conditional-bound-for-the-sites-of-interest}{%
 \subsection*{SI 10.1 A label-conditional bound for the sites of interest}\label{si-10.1-a-label-conditional-bound-for-the-sites-of-interest}}

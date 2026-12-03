@@ -23,7 +23,8 @@ from experiments.paired_gp_maps import replay
 from experiments.staged_gp_designs import make_design
 from experiments.uncertified_gp import TOL
 
-OUT = Path("results/revision2/paired_gp_fitquality.jsonl")
+DRIVERS = tuple(os.environ.get("FITQ_DRIVERS", "uq,contract").split(","))
+OUT = Path(os.environ.get("FITQ_OUT", "results/revision2/paired_gp_fitquality.jsonl"))
 
 
 def score(xy, w, p, meas, xy_all, w_all, p_all, off_design):
@@ -59,7 +60,7 @@ def main(kernel, start, n):
         off_design = np.ones(len(xy_all), bool); off_design[idx] = False
         rng = np.random.default_rng(7700 + d)
         rec = dict(kernel=kernel, design=d)
-        for driver in ("uq", "contract"):
+        for driver in DRIVERS:
             meas, sk, wr = replay(xy, w, p, lv, d, kernel, driver)
             rec[driver] = score(xy, w, p, meas, xy_all, w_all, p_all, off_design)
             rec[driver]["wrong_skips"] = int(wr.sum())
