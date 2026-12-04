@@ -89,12 +89,19 @@ The approach is tested on three fully measured datasets, on which every skip can
 \hypertarget{sec:3}{%
 \section{Framework}\label{sec:3}}
 
+\hypertarget{sec:3-2}{%
+\subsection{Claims and labels}\label{sec:3-2}}
+
+A skipped site enters the record with a reason, and the reason is useful when a measurement could have contradicted it. Two such claims serve the campaigns of this work. The interest claim states that a site holds nothing of interest, for example no diffraction line standing clear of the noise. The interpolation claim states that the site can be predicted from coarser measurements within an acceptance metric, which bounds either the full spectrum by an envelope or a derived quantity, such as a peak position or width, by a tolerance. Where a claim is false, its label marks the site: \(Z(x) = 1\) where the site is of interest, and \(F(x) = 1\) where the prediction misses the metric. Both labels follow from the true spectrum, as a single measurement returns it, and from the frozen predictor, so a campaign learns them only at the sites it measures; on the fully measured datasets of this study they are known everywhere, and every skip can be checked.
+
+Trusting a claim at some sites and testing it at others calls for a ranking. Each claim therefore comes with a score that orders the sites of a level from safest to least safe to skip. Any function of the data available before the calibration draw may serve as a score. Its quality sets how many measurements are spent, while the acceptance metric decides where predictions fail and hence where measuring is unavoidable (Section~\ref{sec:5-5}).
+
 \hypertarget{sec:3-1}{%
-\subsection{Design and order of operations}\label{sec:3-1}}
+\subsection{Plan and order of operations}\label{sec:3-1}}
 
-An experiment starts with two limits: how much it may measure, and how fine a detail it seeks. The plan records both. It lists the design sites that would be measured if none could be skipped; its finest spacing sets the resolution of the map, and its size caps the measurements. Because the sites of each level are fixed before their calibration sample is drawn, a uniform draw from them is the only randomness the bound relies on (Section~\ref{sec:2}).
+A campaign starts from two limits, the number of measurements it can afford and the finest detail it seeks, and the plan records both. It lists the design sites that would be measured if no site could be skipped, so that its finest spacing sets the resolution of the map and its size caps the measurements. Here the plan is a hierarchical Poisson-disk design \cite{Bridson2007} in nested levels of increasing density. The sites up to any depth contain all coarser ones and are spread evenly at that resolution, so every level adds detail to the map of the levels before it and gives interpolation well-placed support. A completed level thus yields a map at its own spacing, in which each site is either measured or predicted under a claim bounded on that level; a map for display can be drawn afterwards with any interpolator.
 
-Here the plan is a hierarchical Poisson-disk design \cite{Bridson2007}, laid out in nested levels of increasing density. The hierarchy serves image formation. The sites up to any depth contain all coarser ones and are spread evenly at that resolution, so each map builds on the previous one and interpolation has well-placed support. Each completed level thus gives a map at its own spacing, in which every site is either measured or predicted under a claim bounded on that level; a map for display can be drawn afterwards with any interpolator. The guarantee asks less of the plan. Any partition into levels fixed before their draws would do, such as a grid, independent uniform points, or a level drawn up from sites already measured, for example around sites found interesting. Nesting and spread set only the cost of a guarantee.
+The hierarchy is chosen for image formation, and the guarantee asks much less of it. Any partition into levels fixed before their calibration draws would serve, such as a grid, independent uniform points, or a level laid out around sites already found interesting; nesting and spread change what a guarantee costs and leave it valid. The only randomness the bound relies on is a uniform draw from each level (Section~\ref{sec:2}).
 
 The coarsest levels form the seed and are measured in full. Each finer level is then processed once, in order, in five steps (Fig.~\ref{fig:2}):
 
@@ -119,61 +126,54 @@ The coarsest levels form the seed and are measured in full. Each finer level is 
 \caption{The workflow. (a) Hierarchical design of the IR map: levels 0--2 form the seed, and each finer level fills the gaps of the coarser ones. (b) The five steps on one level; the calibration draw is the only random element of the guarantee, and its labels are unseen until the rule is frozen. (c) The two claims: a skipped site is covered as not of interest (\(A\)), as predictable (\(B\)) or both, and the skip is wrong when a covering claim is false. The guarantee bounds the share of level-\(L\) sites at which the shared event \(E\) occurs.}\label{fig:2}
 \end{figure}
 
-Two conditions hold the steps together. The first is non-anticipation: nothing that shapes the decision on a level may depend on that level\textquotesingle s draw, except through the rule frozen in step 2. Three practices that look harmless break it, and Section~\ref{sec:5-2} shows each of them failing: refitting the scores on the calibration labels before the threshold is set, taking the calibration sample where the model is least sure, and keeping the most favourable of several draws. Everything known before the draw may enter a score, including physical models, other datasets and prior beliefs; a poor score costs measurements and leaves the guarantee intact. The second condition is that measuring one site leaves every other site unchanged. Radiation damage that spreads beyond the probed spot, or drift set off by the order of measurement, would let the draw alter the population it samples.
+Each level is thus decided as one batch: which sites are measured, which are skipped, and under which claim. Two conditions make this batch decision sound. The first is non-anticipation: nothing that shapes the decision may depend on the draw of that level, except through the rule frozen in step 2. Everything known before the draw may enter a score, including physical models, other datasets and prior beliefs, and a poor score costs measurements while the guarantee holds. Three practices that look harmless break the condition, and Section~\ref{sec:5-2} shows each of them failing: refitting the scores on the calibration labels before the threshold is set, taking the calibration sample where the model is least sure, and keeping the most favourable of several draws. The second condition is that measuring one site leaves every other site unchanged; radiation damage that spreads beyond the probed spot, or drift set off by the order of measurement, would let the draw alter the population it samples.
 
-Under these two conditions, the population, scores, labels and rule of a level are fixed once the history of the campaign up to its draw is known. The guarantee on a level therefore holds whatever happened on the levels before it, and adapting the campaign from level to level is allowed. Appendix~\ref{app:A} states the conditions formally.
-
-\hypertarget{sec:3-2}{%
-\subsection{Claims and labels}\label{sec:3-2}}
-
-A skip earns its place in the record when it states something that a measurement could contradict. Two claims serve this purpose. The interest claim states that a site holds nothing of interest, for example no diffraction line standing clear of the noise. The interpolation claim states that a site can be predicted from the coarser levels within an acceptance metric: the full spectrum within an envelope, or a quantity derived from it, such as a peak position or width, within a tolerance. Each claim has a label that marks where it is false: \(Z(x) = 1\) where the site is of interest, and \(F(x) = 1\) where the prediction misses the metric. Both labels depend only on the true spectrum, as a single measurement returns it, and on the frozen predictor. In a campaign they are known only at measured sites; on the fully measured datasets of this study they are known everywhere, so that every skip can be checked.
-
-Each claim also needs a score that ranks the sites of a level from safest to least safe to skip. Ranking is the only role of the score. Any function of the data available before the draw may serve, and its quality decides how many measurements are spent. The acceptance metric matters more, since it decides where predictions fail and hence where the campaign measures (Section~\ref{sec:5-5}).
+Under both conditions, the population, scores, labels and rule of a level are fixed once the history of the campaign up to its draw is known. The guarantee on a level then holds whatever happened before it, which leaves the campaign free to adapt from level to level (Appendix~\ref{app:A}).
 
 \hypertarget{sec:3-3}{%
 \subsection{The guarantee}\label{sec:3-3}}
 
-A claim becomes checkable once it is tied to a threshold on its score. On level \(L\), with design sites \(D_L\) and \(N_L\) of them, claim \(j\) covers every site whose frozen score \(S_j\) lies at or below a threshold \(\tau_j\). A covered site at which the claim is false, marked \(B_j(x) = 1\), is a skip error. The quantity under control is the share of the level skipped in error:
+A claim becomes checkable once it is tied to a threshold on its score. On level \(L\), with design sites \(D_L\) and \(N_L\) of them, claim \(j\) covers every site whose frozen score \(S_j\) lies at or below a threshold \(\tau_j\), and a covered site at which the claim is false, marked \(B_j(x) = 1\), is a skip error. The quantity under control is the share of the level skipped in error:
 
 \[
 R_j(\tau_j) = N_L^{-1} \, \lvert \{x \in D_L : S_j(x) \le \tau_j,\ B_j(x) = 1\} \rvert
 \]
 
-The threshold is read off the calibration sample. Walking down the ranking from the safest site, the rule counts the calibration sites at which the claim fails and stops just before the \((k+1)\)-th of them; every site before that point is covered. The allowance \(k\) is fixed in step 2. It is the largest number of failures that a level just over budget would show with probability at most \(\delta\):
+The calibration sample sets the threshold. Walking down the ranking from the safest site, the rule counts the calibration sites at which the claim fails and stops just before the \((k+1)\)-th of them, covering every site above that point. The allowance \(k\), fixed in step 2, is the largest number of failures that a level just over budget would show with probability at most \(\delta\):
 
 \[
 P(H \le k) \le \delta
 \]
 
-where \(H\) counts the failing sites in a uniform draw of \(m\) from a level of \(N_L\) sites, \(\lfloor \varepsilon N_L \rfloor + 1\) of which fail. A level over budget thus slips through with probability at most \(\delta\), which gives
+where \(H\) counts the failing sites in a uniform draw of \(m\) from a level of \(N_L\) sites, \(\lfloor \varepsilon N_L \rfloor + 1\) of which fail. A level over budget therefore passes the check with probability at most \(\delta\), so that
 
 \[
 P\big(R_j(\hat\tau_j) \le \varepsilon\big) \ge 1 - \delta
 \]
 
-over the draw, for any score and any predictor \cite{Wilks1941,Bates2021,Angelopoulos2025}. The argument needs only a share that grows with the threshold and a uniform draw; Appendix~\ref{app:A} gives it.
+over the draw, for any score and any predictor \cite{Wilks1941,Bates2021,Angelopoulos2025}. The argument, given in Appendix~\ref{app:A}, needs only a share that grows with the threshold and a uniform draw.
 
-As an example, a level of 399 sites with \(m = 40\) and \(\varepsilon = 0.10\) is just over budget with 40 failing sites. At \(\delta = 0.25\), the rule allows \(k = 2\) failures among the calibration sites and stops at the third. The failure probability the level actually carries is \(\delta_L = P(H \le 2) = 0.206\), slightly below \(\delta\).
+For example, a level of 399 sites with \(m = 40\) and \(\varepsilon = 0.10\) is just over budget with 40 failing sites. At \(\delta = 0.25\), the rule allows \(k = 2\) failures among the calibration sites and stops at the third, and the failure probability the level actually carries is \(\delta_L = P(H \le 2) = 0.206\), slightly below \(\delta\).
 
-The statement concerns one level. All guaranteed levels of a campaign hold together with probability at least \(1 - \sum_L \delta_L\) (Appendix~\ref{app:A}), so a plan guaranteed at campaign confidence \(c\) sets \(\delta = (1 - c)/n\) on each of its \(n\) guaranteed levels. The size of the calibration sample also limits how small a budget can be: with no failure allowed, \(m\) sites support budgets down to about \(\varepsilon_{\min} = 1 - \delta^{1/m}\).
+A campaign is judged on all its levels together. They hold jointly with probability at least \(1 - \sum_L \delta_L\) (Appendix~\ref{app:A}), so a plan guaranteed at campaign confidence \(c\) sets \(\delta = (1 - c)/n\) on each of its \(n\) guaranteed levels. The calibration sample also limits how small a budget can be: with no failure allowed, \(m\) sites support budgets down to about \(\varepsilon_{\min} = 1 - \delta^{1/m}\).
 
 \hypertarget{sec:3-4}{%
 \subsection{Forms of guarantee}\label{sec:3-4}}
 
-Two claims often act on the same level, and they can share one budget. The shared quantity is the skip-error event: a site is skipped in error when a claim that covers it is false there. With covers \(A_Z\) and \(A_F\) for the interest and interpolation claims,
+When both claims act on a level, one budget can cover them. A site is then skipped in error when a claim that covers it is false there; with covers \(A_Z\) and \(A_F\) for the interest and interpolation claims, this event is
 
 \[
 E(x) = \big(A_Z(x) \wedge Z(x)\big) \vee \big(A_F(x) \wedge F(x)\big)
 \]
 
-and \(R_E\) is its share over the level; a site covered by both claims counts as an error when either claim fails. The campaigns of Section~\ref{sec:5} spend the whole budget on \(R_E\) with the joint-threshold rule, which raises the two thresholds together, so that the same share of each claim\textquotesingle s scores lies below its threshold. Two thresholds cannot be read off one ranking. The path along which they rise is therefore laid out from the frozen scores before any label is seen and searched as in Learn-then-Test \cite{Angelopoulos2025}; the error sets along it are nested, and the rule of Section~\ref{sec:3-3} applies (Appendix~\ref{app:B}). Separate budgets per claim, a fixed priority between the claims, and a bound on the share of errors among the skipped sites follow from the same ingredients (SI 4.5; Appendix~\ref{app:C}).
+and \(R_E\) is its share over the level. The campaigns of Section~\ref{sec:5} spend the whole budget on \(R_E\) with the joint-threshold rule, which raises the two thresholds together so that the same share of each claim\textquotesingle s scores lies below its threshold. Two thresholds cannot be read off a single ranking, so the path along which they rise is laid out from the frozen scores before any label is seen and searched as in Learn-then-Test \cite{Angelopoulos2025}; the error sets along it are nested, and the rule of Section~\ref{sec:3-3} applies (Appendix~\ref{app:B}). Separate budgets per claim, a fixed priority between the claims, and a bound on the share of errors among the skipped sites follow from the same ingredients (SI 4.5; Appendix~\ref{app:C}).
 
-Sites of interest can also be protected in their own right. The calibration sites of interest are a uniform draw from those of the level, so the rule of Section~\ref{sec:3-3}, taken at the worst case over their unknown number, bounds the share of them skipped under the no-interest claim \cite{Vovk2005,Sadinle2019,Tong2018}. This bound and the shared one hold together, on the same draw, with probability at least \(1 - \delta_L - \delta_Z\) (SI 10.1).
+Sites of interest can also be protected in their own right. Because the calibration sites of interest are a uniform draw from those of the level, the same rule, taken at the worst case over their unknown number, bounds the share of them skipped under the no-interest claim \cite{Vovk2005,Sadinle2019,Tong2018}. This bound and the shared one hold together, on the same draw, with probability at least \(1 - \delta_L - \delta_Z\) (SI 10.1).
 
 \hypertarget{sec:3-5}{%
 \subsection{What is claimed and what is checked}\label{sec:3-5}}
 
-A reader of the record needs to know what each guarantee covers:
+Each guarantee has a precise scope, and four of its limits matter to a reader of the record:
 
 \begin{itemize}
 \tightlist
@@ -187,12 +187,14 @@ A reader of the record needs to know what each guarantee covers:
   \textbf{One measurement as truth.} A label compares the prediction with what a single measurement returns, noise included, so a tolerance has to lie above the precision of the measured quantity; a tolerance close to the variation between neighbouring sites makes many predictions fail whatever the model.
 \end{itemize}
 
-Two further statements come from the same draw. The share of skip errors among the skipped sites, rather than among all sites of the level, is bounded in Appendix~\ref{app:C}. The calibration labels also bound the share of the level that the map from coarser levels predicts outside tolerance (SI 9).
+The same draw supports two further statements: a bound on the share of skip errors among the skipped sites (Appendix~\ref{app:C}), and a bound on the share of the level that the map from coarser levels predicts outside tolerance (SI 9).
 
 \hypertarget{sec:3-6}{%
 \subsection{An audit of the finished map}\label{sec:3-6}}
 
-A campaign ends with a map, and the map needs a statement of its own. After the last level, an audit sample drawn uniformly from the skipped sites is measured and kept out of the map. Through the exact hypergeometric limit of SI 9, its failures bound how many skipped sites the map predicts outside tolerance. The bound covers every skipped site of the run at one confidence, provided the map, its interpolator and any strata are fixed before the draw; strata give one bound each, combined by splitting the confidence among them. With no failure among \(n_a\) audit sites, the bound on the share is about \(1 - (1 - c)^{1/n_a}\), or 1.6 \% for 100 sites at confidence 0.80. Measured sites are taken as correct, so drift carried by the measurements escapes the audit, and the absence of drift has to hold until the audit is measured. The audit comes last: measuring more and auditing again needs a fresh sample and a split confidence, or a sequential bound \cite{WaudbySmith2020}. Audit sites may join the delivered map afterwards, and the bound then refers to the map without them.
+A finished map needs a statement of its own, since the bounds of each level cover decisions and the map is drawn afterwards. After the last level, an audit sample drawn uniformly from the skipped sites is measured and kept out of the map. Through the exact hypergeometric limit of SI 9, its failures bound how many skipped sites the map predicts outside tolerance, at one confidence for the whole run. With no failure among \(n_a\) audit sites, the bound on the share is about \(1 - (1 - c)^{1/n_a}\), or 1.6 \% for 100 sites at confidence 0.80.
+
+The bound holds provided the map, its interpolator and any strata are fixed before the draw; strata give one bound each, combined by splitting the confidence among them. Measured sites are taken as correct, so drift carried by the measurements escapes the audit, and the absence of drift has to hold until the audit is measured. The audit also comes last: measuring more and auditing again needs a fresh sample and a split confidence, or a sequential bound \cite{WaudbySmith2020}. Audit sites may join the delivered map afterwards, and the bound then refers to the map without them.
 
 \hypertarget{sec:4}{%
 \section{Experiments}\label{sec:4}}
