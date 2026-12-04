@@ -58,7 +58,7 @@ def main(design):
     xy, w, p = xy_all[idx], w_all[idx], p_all[idx]
     res = dict(design=design, raster_idx=idx, lv=lv, ix=ix, iy=iy, shape=np.array(img.shape))
     for kernel in ("fitted", "nugget", "smooth"):
-        for driver in ("uq", "contract"):
+        for driver in ("iid", "contract"):
             meas, sk, wr = replay(xy, w, p, lv, design, kernel, driver)
             ph, wh = interpolate(xy, w, p, meas, kernel, xy_all)
             tag = f"{kernel}_{driver}"

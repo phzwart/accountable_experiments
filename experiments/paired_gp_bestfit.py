@@ -19,7 +19,7 @@ from experiments.uncertified_gp import TOL
 
 NUS = tuple(float(v) for v in os.environ.get("BESTFIT_NU", "0.5,1.5,2.5").split(","))
 SUFFIX = "" if len(NUS) > 1 else f"_nu{NUS[0]:g}"
-TAGS = [f"{k}_{d}" for k in ("fitted", "nugget", "smooth") for d in ("uq", "contract")]
+TAGS = [f"{k}_{d}" for k in ("fitted", "nugget", "smooth") for d in ("iid", "contract")]
 
 
 def best_presence(X, y, Xf):

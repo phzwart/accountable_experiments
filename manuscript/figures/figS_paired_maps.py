@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(Path(__file__).parent)]
 INK, INK2 = "#1f1f1f", "#5a5a5a"
 TOL = 0.02
-KLAB = {"fitted": "fitted noise", "nugget": "fixed nugget", "smooth": "long length scale"}
-DLAB = {"uq": "uncertainty of model", "contract": "conformal thresholds"}
+KLAB = {"fitted": "noise and length fitted", "nugget": "noise fixed", "smooth": "noise fixed, length ≥ 1 mm"}
+DLAB = {"iid": "probabilities of model", "contract": "conformal thresholds"}
 ABSENT = "#d9d7d0"
 
 
@@ -63,7 +63,7 @@ def main(design=0, src="campaign"):
                     handlelength=1.2, borderaxespad=0)
 
     for r, k in enumerate(("fitted", "nugget", "smooth")):
-        for c, d in enumerate(("uq", "contract")):
+        for c, d in enumerate(("iid", "contract")):
             t = f"{k}_{d}"
             ph, wh = (R[f"{t}_bph"], R[f"{t}_bwh"]) if best else (R[f"{t}_ph"], R[f"{t}_wh"])
             line = ph >= 0.5
@@ -99,7 +99,7 @@ def main(design=0, src="campaign"):
         fig.text(0.10 / FW, ypos[2] + 0.5 * H, "Same Matérn (ν = ½) fit on\nevery measured set.\n"
                  f"All {len(ridx)} design sites measured:\n{e.mean():.0%} of raster off.", fontsize=6.2,
                  color=INK, va="center", linespacing=1.4)
-    for c, d in enumerate(("uq", "contract")):
+    for c, d in enumerate(("iid", "contract")):
         fig.text((xpos[2 * c] + xpos[2 * c + 1] + W) / 2, 1 - 0.06 / FH, f"cut by {DLAB[d]}", ha="center",
                  va="top", fontsize=8, color=INK, weight="bold")
     out = ROOT / ("manuscript/figures/figS_paired_maps" + (("_matern" if src == "nu0.5" else f"_{src}") if best else ""))
