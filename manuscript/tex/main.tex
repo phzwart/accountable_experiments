@@ -155,15 +155,35 @@ A campaign is judged on all its levels together. They hold jointly with probabil
 \hypertarget{sec:3-4}{%
 \subsection{Forms of guarantee and their scope}\label{sec:3-4}}
 
-When both claims act on a level, one budget can cover them. A site is then skipped in error when a claim that covers it is false there; with \(A_Z\) and \(A_F\) representing the conditions under which the interest and interpolation claims are valid, this event is
+When both claims act on a level, the budget has to be spent across them. A site is skipped in error when a claim that covers it is false there. With \(A_Z(x) = 1\) and \(A_F(x) = 1\) marking the sites that the interest and interpolation claims cover at their thresholds, this event is
 
 \[
 E(x) = \big(A_Z(x) \wedge Z(x)\big) \vee \big(A_F(x) \wedge F(x)\big)
 \]
 
-and \(R_E\) is its share over the level. The campaigns of Section~\ref{sec:5} spend the whole budget on \(R_E\) with the joint-threshold rule, which raises the two thresholds together so that the same share of each claim\textquotesingle s scores lies below its threshold. Two thresholds cannot be read off a single ranking, so the path along which they rise is laid out from the frozen scores before any label is seen and searched as in Learn-then-Test \cite{Angelopoulos2025}; the error sets along it are nested, and the rule of Section~\ref{sec:3-3} applies (Appendix~\ref{app:B}). Separate budgets per claim, a fixed priority between the claims, and a bound on the share of errors among the skipped sites follow from the same ingredients (SI 4.5; Appendix~\ref{app:C}).
+and \(R_E\) is its share over the level. Three forms of guarantee bound \(R_E\), and each uses the rule of Section~\ref{sec:3-3} on the same calibration draw:
 
-\ask{To do: improve the transition of this section and the next one. Clarify the forms of guarantees by listing them.} Sites of interest can also be protected in their own right. Because the calibration sites of interest are a uniform draw from those of the level, the same rule, taken at the worst case over their unknown number, bounds the share of them skipped under the no-interest claim \cite{Vovk2005,Sadinle2019,Tong2018}. This bound and the shared one hold together, on the same draw, with probability at least \(1 - \delta_L - \delta_Z\) (SI 10.1).
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Per-claim budgets.} Each claim receives its own budget \(\varepsilon_j\) and failure probability \(\delta_j\) and sets its threshold alone. The union bound gives \(R_E \le \sum_j \varepsilon_j\) with probability at least \(1 - \sum_j \delta_j\) (Appendix~\ref{app:B}.1).
+\item
+  \textbf{Joint-threshold rule.} One budget covers \(R_E\). The two thresholds rise together, so that the same share of each claim\textquotesingle s scores lies below its threshold. This form is used for the campaigns of Section~\ref{sec:5}.
+\item
+  \textbf{Priority rule.} One budget covers \(R_E\). The claims enter in an order fixed in advance: the first sweeps its scores to the end before the second starts.
+\end{itemize}
+
+Two thresholds cannot be read off a single ranking, so in the last two forms the path along which they rise is laid out from the frozen scores before any label is seen and searched as in Learn-then-Test \cite{Angelopoulos2025}. The error sets along the path are nested, and the rule of Section~\ref{sec:3-3} applies (Appendix~\ref{app:B}.2). A rule that sets the second threshold on the calibration sites left uncovered by the first breaks this condition and loses the guarantee (Section~\ref{sec:5-2}).
+
+The same draw supports two further statements, each held at its own failure probability:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Sites of interest.} The calibration sites of interest are a uniform draw from those of the level, so the same rule, taken at the worst case over their unknown number, bounds the share of them skipped under the no-interest claim \cite{Vovk2005,Sadinle2019,Tong2018}. This bound and the shared one hold together with probability at least \(1 - \delta_L - \delta_Z\) (SI 10.1).
+\item
+  \textbf{Errors among the skips.} The share of skip errors among the skipped sites, the rate a reader of the map meets, is bounded by fixed-sequence testing over a grid of thresholds (Appendix~\ref{app:C}). It needs a larger calibration sample than the forms above.
+\end{itemize}
 
 Each guarantee has a precise scope, and four limits matter to a reader of the record:
 
@@ -179,9 +199,6 @@ Each guarantee has a precise scope, and four limits matter to a reader of the re
   \textbf{One measurement as truth.} A label compares the prediction with what a single measurement returns, noise included, so a tolerance has to lie above the precision of the measured quantity; a tolerance close to the variation between neighbouring sites makes many predictions fail whatever the model.
 \end{itemize}
 
-The same draw supports two further statements: a bound on the share of skip errors among the skipped sites (Appendix~\ref{app:C}), and a bound on the share of the level that the map from coarser levels predicts outside tolerance (SI 9).
-
-%\todo{later we list per claim budgets, joint threshild rules, priority rule, but this should be explained here but isnt}
 
 \hypertarget{sec:3-6}{%
 \subsection{An audit of the finished map}\label{sec:3-6}}
