@@ -465,7 +465,7 @@ A map built under a guarantee serves its reader to the extent that the reader kn
 \hypertarget{choice-of-claim}{%
 \subsection{Choice of claim}\label{choice-of-claim}}
 
-A guarantee is stated for one acceptance metric, which deserves the same care as the budget. The bound holds for any metric fixed before the calibration draw, and it decides which sites fail prediction, where measurements are taken, and where skip errors gather (Section~\ref{sec:5-5}). The same holds for any autonomous experiment, in which the quantity a model predicts, and the error its acquisition anticipates, decide where measurements are taken \cite{Noack2019,Noack2020}. The guarantee delivers the claim as specified, and features outside that claim carry no protection. The metric is therefore best fixed from the scientific question before beam time, written into the protocol, and checked on a pilot scan for the cost it implies.
+A guarantee is stated for one acceptance metric, which deserves the same care as the budget.\footnote{The metric decides which sites count as failures, and with them what the guarantee protects. Six profile metrics at equal difficulty, among them tolerances that widen with the slope of the predicted curve and a transport distance, each kept the guarantee on the synthetic map, and their skip errors gathered at the same phase boundaries (Appendix~\ref{app:D}). Where the signal changes faster than the design resolves, every comparison of curves registers it.} The bound holds for any metric fixed before the calibration draw, and it decides which sites fail prediction, where measurements are taken, and where skip errors gather (Section~\ref{sec:5-5}). The same holds for any autonomous experiment, in which the quantity a model predicts, and the error its acquisition anticipates, decide where measurements are taken \cite{Noack2019,Noack2020}. The guarantee delivers the claim as specified, and features outside that claim carry no protection. The metric is therefore best fixed from the scientific question before beam time, written into the protocol, and checked on a pilot scan for the cost it implies.
 
 \hypertarget{extensions}{%
 \subsection{Extensions}\label{extensions}}
@@ -703,6 +703,81 @@ n_i \ge n_{\min} = \lceil \log \delta / \log (1 - \varepsilon_C) \rceil
 \]
 
 The first threshold therefore covers at least the \(\lvert \mathcal{D}_{\min} \rvert / m\) of the level, and \(q_0\) is that share rounded up to a multiple of 0.05. With \(\varepsilon_C = \delta = 0.10\), \(n_{\min} = 22\), and at \(m = 40\) the grid starts at the 0.55 quantile: the rule guarantees nothing or more than half of the level. A useful conditional bound thus calls for calibration samples several times larger than the rate bounds of Appendices A and B need, which is why the main text reports those.
+
+
+\hypertarget{app:D}{%
+\section{Acceptance metrics that allow for heteroskedastic error}\label{app:D}}
+
+The skip errors of the synthetic map gather along the phase boundaries (Section~\ref{sec:5-3}). A pointwise tolerance on the profile may be the cause: a small shift of a steep flank or a Bragg peak moves the intensity by far more than a shift of a flat stretch, so the same physical change fails the claim in some places and passes it in others. A tolerance that grows where the curve is steep should then spread the errors. This appendix tests that idea on the synthetic map.
+
+\textbf{Metrics.} Six interpolation claims on the full profile were compared, each written as a per-channel tolerance \(\tau(q)\) and accepted when the mean of \(\lvert \hat I - I \rvert / \tau\) over the 240 channels is at most one. The first is the claim of the main text, with the tolerance taken from the measured profile:
+
+\[
+\tau(q) = a + b\, I(q)
+\]
+
+The second takes the tolerance from the prediction, so that the interval of a skipped site is known at the moment of the skip:
+
+\[
+\tau(q) = \sqrt{a^2 + b^2 \hat I(q)^2}
+\]
+
+The next three add a term for a relative shift \(s\) along \(q\), which to first order changes the intensity by \(s\, \partial \hat I / \partial \ln q\):
+
+\[
+\tau(q) = \sqrt{a^2 + b^2 \hat I(q)^2 + s^2 \big(\partial \hat I(q) / \partial \ln q\big)^2}
+\]
+
+with \(s = b\), \(2b\) and \(5b\). The sixth replaces the pointwise comparison by a transport distance. The Kratky-weighted profiles \(I q^2\), normalised to unit area, are compared by their Wasserstein-1 distance along \(\ln q\), and the Kratky invariant \(Q = \int I q^2 \, dq\) by its relative error; the claim holds when the distance is at most \(w\) and the relative error at most \(r\), with \(r = 5w\) before scaling. Each metric was scaled, as in SI 6, so that 15 \% of the sites on guaranteed levels fail when predicted from all design sites of the coarser levels. After scaling, \(a = b = 0.0091\) for the first claim, \(a = b = 0.0107\) for the second, \(a = b = 0.0024\) with \(s = 0.0048\) for the shift-aware claim with \(s = 2b\), and \(w = 0.018\) with \(r = 0.088\) for the transport claim.
+
+\textbf{Campaigns.} Each claim ran 50 campaigns with natural-neighbour interpolation, the logistic interpolation score and the joint-threshold rule, at a budget of 0.20 and confidence 0.80, the setting of SI 6. The campaigns of one claim differ only in their calibration draws. A site counts as lying at a phase boundary when one of its six nearest design sites belongs to another phase; 8.8 \% of the sites on guaranteed levels do.
+
+\textbf{Results.} The claims fail at different sites: over the first ten calibration draws, the failing set of the transport claim overlaps that of the main claim by 61 \% (Jaccard index), and those of the shift-aware claims by 66 \% to 71 \%. Every claim kept its guarantee, with 21 to 25 of 300 level checks over budget against 34 expected from the failure probabilities the levels carried. The cost was the same under all six, 397 to 405 sites measured on average, and so was the place of the errors (Table~\ref{tab:D1}, Fig.~\ref{fig:D1}). Between 29 \% and 33 \% of the skip errors lay at phase boundaries, three and a half times the share of such sites, and the tenth of the sites most often skipped in error carried 61 \% to 63 \% of all skip errors.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.26}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.14}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.18}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.18}}@{}}
+\caption{Six acceptance metrics on the synthetic map at equal difficulty: interpolation claim alone, joint-threshold rule, natural-neighbour interpolation, budget 0.20 at confidence 0.80, 50 campaigns each. Sites measured include seed and calibration (mean \ensuremath{\pm} s.d.). Skip errors are a share of the sites on guaranteed levels. Level checks: observed over budget against expected from the failure probabilities the levels carried, over 300 checks. Boundary: share of skip errors, and of failing sites, that lie at a phase boundary. Skipped when failing: share of the failing sites that were skipped, at a boundary and elsewhere.}\label{tab:D1}\\
+
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Metric}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Sites measured}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Skip errors, \%}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Level checks over budget}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{At boundary, \%: errors / failures}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Skipped when failing, \%: boundary / elsewhere}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Profile, \(\tau\) from \(I\) & 405 \ensuremath{\pm} 57 & 12.3 & 24 / 34 & 31 / 36 & 53 / 65 \\
+Profile, \(\tau\) from \(\hat I\) & 399 \ensuremath{\pm} 43 & 12.0 & 21 / 34 & 32 / 36 & 52 / 64 \\
+Shift-aware, \(s = b\) & 401 \ensuremath{\pm} 55 & 12.2 & 25 / 34 & 31 / 36 & 53 / 64 \\
+Shift-aware, \(s = 2b\) & 397 \ensuremath{\pm} 50 & 12.1 & 24 / 34 & 30 / 35 & 52 / 64 \\
+Shift-aware, \(s = 5b\) & 400 \ensuremath{\pm} 49 & 12.0 & 23 / 34 & 29 / 34 & 50 / 63 \\
+Kratky \(W_1\) and invariant & 402 \ensuremath{\pm} 53 & 12.5 & 23 / 34 & 33 / 35 & 58 / 62 \\
+\end{longtable}
+}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{figures/fig_metric_hetero}
+\caption{Skip errors under six acceptance metrics at equal difficulty on the synthetic map (budget 0.20 at confidence 0.80, 50 campaigns per metric). (a--c) Share of the campaigns in which each design site on a guaranteed level was skipped in error, for the profile claim of the main text, the shift-aware profile with \(s = 2b\), and the Kratky transport claim; seed sites in grey, phase boundaries of the forward model as lines. (d) Sites measured per campaign, seed and calibration included. (e) Share of a campaign's skip errors at a phase boundary; dashed line, the share of such sites among the sites on guaranteed levels. Points, campaigns; bars, medians.}\label{fig:D1}
+\end{figure}
+
+\textbf{Reading.} The errors stay where they are because the failures stay where they are. At equal difficulty, 34 \% to 36 \% of the failing sites lie at a phase boundary under every metric, and the tenth of the sites that fail most often carries half of all failures. The score does not add to this: a failing site at a boundary was skipped less often than a failing site elsewhere, 50 \% to 58 \% against 62 \% to 65 \%. Near a boundary the signal changes faster than the design can resolve, and any metric that compares curves, pointwise or by transport, then registers the change. A tolerance that bends with the local slope trades which sites fail at the margin, and leaves the region where they fail. Spreading the errors calls for a different statement or a different design: a claim on another feature of the signal, as the peak claim of SI 6, a bound of its own for a region fixed before the draw (Section~\ref{extensions}), or levels laid out more densely where the signal changes fast (Appendix~\ref{app:A}). Each acceptance metric kept its guarantee, so the choice among them can rest on the scientific question alone.
 
 
 % \ack{TODO}
