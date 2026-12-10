@@ -1689,9 +1689,56 @@ Synthetic map & 3.6 \% & 50 & 6.2 \% & 89.2 \% & 8.4 \% & 98.8 \% \\
 
 On the two-claim variant of the synthetic map (SI 6.2), the stratified audit of 100 sites bounded the share at 14.6 \% at 0.80 (coverage 96.1 \%) and 17.8 \% at 0.95 (coverage 99.5 \%). From 100 sites of the no-interest stratum, the share of the sites of interest lost under the no-interest claim, 34.7 \% on average, was bounded at 66.6 \% at 0.80 (coverage 100.0 \%) and 69.9 \% at 0.95 (coverage 100.0 \%), a statement that needs no change to the campaign but is loose: the measured sites of interest are few, and the label-conditional rule of SI 10.1 bounds the same share at 0.20. Stratification cost more than it gained here, because each stratum carries half the confidence.
 
-\textbf{A Gaussian-process acquisition campaign.} On the NaCl scan a campaign was steered by the process of SI 7: presence and log width each modelled by a Gaussian process with RBF and white-noise kernel, maximum likelihood, from the seed sites on. In batches of 25, it measured the unmeasured sites with the largest posterior probability that skipping them would be wrong, the probability being the presence probability for a predicted absent line and one minus the probability of presence within tolerance otherwise (SI 7), with the predictive standard deviation. At 614, 694 and 800 sites measured, the map predicted every other site, and 100 audit sites drawn uniformly from the unmeasured sites bounded its errors at confidence 0.80; the campaign is deterministic, so coverage is over 2000 audit draws (Table S10.4).
+\textbf{An audit drawn before the campaign.} Where skipped sites cannot be measured after the run, the audit sample can be taken from the plan at the start. Before each campaign, 100 sites were drawn uniformly from the sites of the guaranteed levels and removed from it: they entered no level population, no fit, no calibration draw and no decision. After the last level, the final map predicted every skipped site and every audit site from all measured sites, and the audit failures bounded, by the limit of SI 9, the number of sites on guaranteed levels the map predicts outside tolerance. The bound was checked against the number of skipped sites the delivered map gets wrong. The same campaigns also received the end-of-run audit of 100 skipped sites, for a paired comparison. Each map ran 100 campaigns, each with its own audit draw (Table S10.4).
 
 {\renewcommand{\thetable}{S10.4}\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.15}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.11}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.14}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.12}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.12}}@{}}
+\caption{Audit drawn before the campaign against the end-of-run audit, on the same 100 campaigns per map, 100 audit sites each: true share of sites on guaranteed levels the delivered map predicts outside tolerance (mean), mean bound and coverage at confidence 0.80 and 0.95, and sites measured by the campaign (mean \ensuremath{\pm} s.d.), the 100 audit sites not included.}\label{tab:S10.4}\\
+
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Map
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+True share
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Audit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bound at 0.80
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coverage at 0.80
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Bound at 0.95
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Coverage at 0.95
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Sites measured
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+IR map & 0.4 \% & before & 2.4 \% & 100 \% & 3.8 \% & 100 \% & 285 \ensuremath{\pm} 45 \\
+& & end of run & 1.3 \% & 100 \% & 2.2 \% & 100 \% & \\
+NaCl scan & 15.5 \% & before & 51.6 \% & 100 \% & 55.4 \% & 100 \% & 575 \ensuremath{\pm} 49 \\
+& & end of run & 16.9 \% & 82 \% & 18.3 \% & 92 \% & \\
+Synthetic map & 3.5 \% & before & 19.2 \% & 100 \% & 22.4 \% & 100 \% & 911 \ensuremath{\pm} 224 \\
+& & end of run & 4.9 \% & 85 \% & 6.2 \% & 98 \% & \\
+\end{longtable}
+}
+
+The audit drawn before the campaign kept its bound in every campaign, on all three maps and at both confidences, at three to seven times the true share. Every audit site is predicted unmeasured, including sites the campaign would have measured, while the measured sites of the map count as correct, so the audit sees more failures than the delivered map holds. The end-of-run audit on the same campaigns lay at 1.1 to 3.8 times the true share, with coverage near the nominal level; the 92 of 100 NaCl campaigns covered at 0.95 lie within chance (binomial lower tail 0.13), and the record gave 96.1 \% over 250 \ensuremath{\times} 200 draws (Table S10.3). Removing the audit sites from the plan left the campaigns 100 fewer design sites; with the audit, they measured 385, 675 and 1011 sites on the IR, NaCl and synthetic maps, against 295, 614 and 932 for the plans of Section 5.4. The campaigns and the summary are regenerated by the held-out audit study of the analysis scripts.
+
+\textbf{A Gaussian-process acquisition campaign.} On the NaCl scan a campaign was steered by the process of SI 7: presence and log width each modelled by a Gaussian process with RBF and white-noise kernel, maximum likelihood, from the seed sites on. In batches of 25, it measured the unmeasured sites with the largest posterior probability that skipping them would be wrong, the probability being the presence probability for a predicted absent line and one minus the probability of presence within tolerance otherwise (SI 7), with the predictive standard deviation. At 614, 694 and 800 sites measured, the map predicted every other site, and 100 audit sites drawn uniformly from the unmeasured sites bounded its errors at confidence 0.80; the campaign is deterministic, so coverage is over 2000 audit draws (Table S10.5).
+
+{\renewcommand{\thetable}{S10.5}\small
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
@@ -1733,7 +1780,7 @@ At the cost of the guaranteed plan, the acquisition campaign left fewer wrong si
 \subsection*{SI 10.4 Cost against calibration size and confidence}\label{si-10.4-cost-against-calibration-size-and-confidence}}
 \addcontentsline{toc}{subsection}{SI 10.4 Cost against calibration size and confidence}
 
-{\renewcommand{\thetable}{S10.5}\small
+{\renewcommand{\thetable}{S10.6}\small
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
