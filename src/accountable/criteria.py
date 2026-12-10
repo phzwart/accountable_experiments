@@ -61,6 +61,72 @@ def envelope_violation_stats(
     )
 
 
+def hetero_tolerance(I_hat, q, rtol, atol, shift_rel):
+    """
+    Per-channel tolerance built from the prediction alone:
+
+        tau(q) = sqrt(atol^2 + (rtol * I_hat)^2 + (shift_rel * dI_hat/dln q)^2)
+
+    ``atol`` is an absolute floor, ``rtol`` a relative (intensity-scale) term and
+    ``shift_rel`` the relative shift along q that is tolerated: to first order a
+    shift of q by a factor (1 + s) changes I by s * dI/dln q. Taken from the
+    prediction so that the interval of a skipped site is known when it is skipped.
+    """
+    I_hat = np.atleast_2d(np.asarray(I_hat, float))
+    lq = np.log(np.asarray(q, float))
+    g = np.gradient(I_hat, lq, axis=-1)
+    return np.sqrt(atol ** 2 + (rtol * I_hat) ** 2 + (shift_rel * g) ** 2)
+
+
+def hetero_violation_stats(I_true, I_hat, q, rtol, atol, shift_rel, signal_min=None):
+    """Mean over channels of |I_hat - I_true| / tau(q), with tau from :func:`hetero_tolerance`."""
+    I_true = np.atleast_2d(np.asarray(I_true, float))
+    I_hat = np.atleast_2d(np.asarray(I_hat, float))
+    if I_hat.shape[0] == 1 and I_true.shape[0] > 1:
+        I_hat = np.repeat(I_hat, I_true.shape[0], axis=0)
+    tau = hetero_tolerance(I_hat, q, rtol, atol, shift_rel)
+    rho = np.abs(I_hat - I_true) / np.maximum(tau, 1e-30)
+    use = np.ones(rho.shape, bool) if signal_min is None else I_hat >= float(signal_min)
+    counts = use.sum(axis=-1)
+    score = np.zeros(rho.shape[0], float)
+    np.divide(np.where(use, rho, 0.0).sum(axis=-1), counts, out=score, where=counts > 0)
+    breach = (rho > 1.0) & use
+    frac = np.zeros(rho.shape[0], float)
+    np.divide(breach.sum(axis=-1), counts, out=frac, where=counts > 0)
+    return dict(score=score, outside_mean=score > 1.0, outside_any=breach.any(axis=-1),
+                frac_q_out=frac, rho_max=np.max(np.where(use, rho, 0.0), axis=-1))
+
+
+def w1_violation_stats(I_true, I_hat, q, w1_tol, rtol):
+    """
+    Shape and amount, scored separately; the site score is the larger of the two.
+
+    Shape: Wasserstein-1 distance along ln q between the Kratky-weighted profiles
+    I(q) q^2 normalised to unit area, in units of ``w1_tol`` (a relative shift in q).
+    Amount: relative error of the Kratky invariant (the integral of I q^2 dq), in
+    units of ``rtol``.
+    """
+    A = np.atleast_2d(np.asarray(I_true, float))
+    B = np.atleast_2d(np.asarray(I_hat, float))
+    if B.shape[0] == 1 and A.shape[0] > 1:
+        B = np.repeat(B, A.shape[0], axis=0)
+    q = np.asarray(q, float)
+    lq = np.log(q)
+    dl = np.gradient(lq)
+    wA = np.maximum(A, 0.0) * q ** 3 * dl    # I q^2 dq = I q^3 dln q
+    wB = np.maximum(B, 0.0) * q ** 3 * dl
+    QA, QB = wA.sum(axis=-1), wB.sum(axis=-1)
+    FA = np.cumsum(wA, axis=-1) / np.maximum(QA, 1e-300)[:, None]
+    FB = np.cumsum(wB, axis=-1) / np.maximum(QB, 1e-300)[:, None]
+    w1 = (np.abs(FA - FB) * dl).sum(axis=-1)
+    s_shape = w1 / float(w1_tol)
+    s_amount = np.abs(QB - QA) / np.maximum(float(rtol) * np.abs(QA), 1e-300)
+    score = np.maximum(s_shape, s_amount)
+    out = score > 1.0
+    return dict(score=score, outside_mean=out, outside_any=out, frac_q_out=out.astype(float),
+                rho_max=score, w1=w1, shape_score=s_shape, amount_score=s_amount)
+
+
 # ----------------------------------------------------------------------
 # Peak-feature acceptance criterion (q of dominant peak + its FWHM)
 # ----------------------------------------------------------------------
@@ -475,13 +541,19 @@ class AccuracyCriterion:
     # ``sub`` is the criterion applied to every block, and a site fails when any block fails.
     sub: object = None
     n_blocks: int = 1
+    # kind="hetero": per-channel tolerance sqrt(atol^2 + (rtol*I_hat)^2 + (shift_rel*dI_hat/dln q)^2),
+    # taken from the prediction; needs the q grid.
+    shift_rel: float = 0.0
+    # kind="w1": Wasserstein-1 along ln q of the Kratky-weighted profile (tolerance w1_tol), and the
+    # relative error of the Kratky invariant (tolerance rtol); the site score is the larger.
+    w1_tol: float = 0.02
 
     def __post_init__(self):
-        if self.kind not in ("envelope", "peak", "integral", "basis", "blocks"):
+        if self.kind not in ("envelope", "peak", "integral", "basis", "blocks", "hetero", "w1"):
             raise ValueError(f"unknown criterion kind={self.kind!r}")
         if self.tol_mode not in ("absolute", "relative"):
             raise ValueError(f"unknown tol_mode={self.tol_mode!r}")
-        if self.kind in ("peak", "integral") and self.q is None:
+        if self.kind in ("peak", "integral", "hetero", "w1") and self.q is None:
             raise ValueError(f"criterion kind={self.kind!r} requires the q grid")
         if self.kind == "basis" and (self.basis is None or self.basis_scale is None):
             raise ValueError("criterion kind='basis' requires basis and basis_scale")
@@ -555,6 +627,11 @@ class AccuracyCriterion:
             return integral_violation_stats(
                 I_true, I_hat, self.q, rtol=self.rtol, atol=self.atol,
             )
+        if self.kind == "hetero":
+            return hetero_violation_stats(I_true, I_hat, self.q, self.rtol, self.atol, self.shift_rel,
+                                          signal_min=self.signal_min)
+        if self.kind == "w1":
+            return w1_violation_stats(I_true, I_hat, self.q, self.w1_tol, self.rtol)
         if self.kind == "basis":
             if self.basis_log_floor is not None:
                 f = float(self.basis_log_floor)
@@ -593,6 +670,11 @@ class AccuracyCriterion:
             return rf"total intensity: rtol={self.rtol:g}, atol={self.atol:g}"
         if self.kind == "basis":
             return rf"basis ({len(self.basis_scale)} components): whitened RMS $\leq{self.basis_tol:g}$"
+        if self.kind == "hetero":
+            return (rf"heteroskedastic profile: atol={self.atol:g}, rtol={self.rtol:g}, "
+                    rf"shift={self.shift_rel:g} (relative q)")
+        if self.kind == "w1":
+            return rf"Kratky $W_1$ along $\ln q\leq{self.w1_tol:g}$, invariant rtol={self.rtol:g}"
         if self.kind == "blocks":
             return f"every one of {int(self.n_blocks)} blocks: " + self.sub.label()
         return rf"envelope: rtol={self.rtol:g}, atol={self.atol:g}"
