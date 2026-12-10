@@ -1,0 +1,50 @@
+[
+ {
+  "key": "ir",
+  "campaigns": 100,
+  "N": 886,
+  "measured": 285.03,
+  "measured_sd": 45.13013516487625,
+  "true_share": 0.003510158013544018,
+  "holdout_c0.80_coverage": 1.0,
+  "holdout_c0.80_bound_share": 0.023532731376975168,
+  "end_c0.80_coverage": 1.0,
+  "end_c0.80_bound_share": 0.013363431151241532,
+  "holdout_c0.95_coverage": 1.0,
+  "holdout_c0.95_bound_share": 0.03799097065462754,
+  "end_c0.95_coverage": 1.0,
+  "end_c0.95_bound_share": 0.022336343115124155
+ },
+ {
+  "key": "nacl",
+  "campaigns": 100,
+  "N": 995,
+  "measured": 574.69,
+  "measured_sd": 49.23285386812347,
+  "true_share": 0.1545527638190955,
+  "holdout_c0.80_coverage": 1.0,
+  "holdout_c0.80_bound_share": 0.516070351758794,
+  "end_c0.80_coverage": 0.82,
+  "end_c0.80_bound_share": 0.16929648241206025,
+  "holdout_c0.95_coverage": 1.0,
+  "holdout_c0.95_bound_share": 0.553748743718593,
+  "end_c0.95_coverage": 0.92,
+  "end_c0.95_bound_share": 0.1830251256281407
+ },
+ {
+  "key": "syn",
+  "campaigns": 100,
+  "N": 2079,
+  "measured": 911.33,
+  "measured_sd": 224.16998260248855,
+  "true_share": 0.034511784511784514,
+  "holdout_c0.80_coverage": 1.0,
+  "holdout_c0.80_bound_share": 0.1916642616642617,
+  "end_c0.80_coverage": 0.85,
+  "end_c0.80_bound_share": 0.04868686868686869,
+  "holdout_c0.95_coverage": 1.0,
+  "holdout_c0.95_bound_share": 0.2242087542087542,
+  "end_c0.95_coverage": 0.98,
+  "end_c0.95_bound_share": 0.06164021164021165
+ }
+]
