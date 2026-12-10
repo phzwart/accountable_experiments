@@ -64,3 +64,14 @@ def test_scores_scale_inversely_with_tolerance():
     c = AccuracyCriterion(kind="w1", q=q, w1_tol=0.01, rtol=0.02)
     e = AccuracyCriterion(kind="w1", q=q, w1_tol=0.02, rtol=0.04)
     assert np.allclose(c.stats(truth, pred)["score"], 2 * e.stats(truth, pred)["score"])
+
+
+def test_additive_tolerance():
+    q = grid()
+    I = peak(q, 0.05)[None, :]
+    pred = I + 0.1
+    crit = AccuracyCriterion(kind="additive", rtol=0.0, atol=0.1, sqrt_coef=0.0)
+    assert np.allclose(crit.stats(I, pred)["score"], 1.0)
+    crit2 = AccuracyCriterion(kind="additive", rtol=0.0, atol=0.0, sqrt_coef=1.0)
+    expect = np.mean(0.1 / np.sqrt(pred[0]))
+    assert np.isclose(crit2.stats(I, pred)["score"][0], expect)

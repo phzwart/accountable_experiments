@@ -97,6 +97,27 @@ def hetero_violation_stats(I_true, I_hat, q, rtol, atol, shift_rel, signal_min=N
                 frac_q_out=frac, rho_max=np.max(np.where(use, rho, 0.0), axis=-1))
 
 
+def additive_violation_stats(I_true, I_hat, rtol, atol, sqrt_coef, signal_min=None):
+    """Mean over channels of |I_hat - I_true| / tau, with tau = atol + rtol * I_hat + sqrt_coef * sqrt(I_hat):
+    an absolute floor, a relative term and a counting-noise term, taken from the prediction."""
+    I_true = np.atleast_2d(np.asarray(I_true, float))
+    I_hat = np.atleast_2d(np.asarray(I_hat, float))
+    if I_hat.shape[0] == 1 and I_true.shape[0] > 1:
+        I_hat = np.repeat(I_hat, I_true.shape[0], axis=0)
+    Ip = np.maximum(I_hat, 0.0)
+    tau = atol + rtol * Ip + sqrt_coef * np.sqrt(Ip)
+    rho = np.abs(I_hat - I_true) / np.maximum(tau, 1e-30)
+    use = np.ones(rho.shape, bool) if signal_min is None else I_hat >= float(signal_min)
+    counts = use.sum(axis=-1)
+    score = np.zeros(rho.shape[0], float)
+    np.divide(np.where(use, rho, 0.0).sum(axis=-1), counts, out=score, where=counts > 0)
+    breach = (rho > 1.0) & use
+    frac = np.zeros(rho.shape[0], float)
+    np.divide(breach.sum(axis=-1), counts, out=frac, where=counts > 0)
+    return dict(score=score, outside_mean=score > 1.0, outside_any=breach.any(axis=-1),
+                frac_q_out=frac, rho_max=np.max(np.where(use, rho, 0.0), axis=-1))
+
+
 def w1_violation_stats(I_true, I_hat, q, w1_tol, rtol):
     """
     Shape and amount, scored separately; the site score is the larger of the two.
@@ -547,9 +568,11 @@ class AccuracyCriterion:
     # kind="w1": Wasserstein-1 along ln q of the Kratky-weighted profile (tolerance w1_tol), and the
     # relative error of the Kratky invariant (tolerance rtol); the site score is the larger.
     w1_tol: float = 0.02
+    # kind="additive": tolerance atol + rtol*I_hat + sqrt_coef*sqrt(I_hat), from the prediction.
+    sqrt_coef: float = 0.0
 
     def __post_init__(self):
-        if self.kind not in ("envelope", "peak", "integral", "basis", "blocks", "hetero", "w1"):
+        if self.kind not in ("envelope", "peak", "integral", "basis", "blocks", "hetero", "w1", "additive"):
             raise ValueError(f"unknown criterion kind={self.kind!r}")
         if self.tol_mode not in ("absolute", "relative"):
             raise ValueError(f"unknown tol_mode={self.tol_mode!r}")
@@ -630,6 +653,9 @@ class AccuracyCriterion:
         if self.kind == "hetero":
             return hetero_violation_stats(I_true, I_hat, self.q, self.rtol, self.atol, self.shift_rel,
                                           signal_min=self.signal_min)
+        if self.kind == "additive":
+            return additive_violation_stats(I_true, I_hat, self.rtol, self.atol, self.sqrt_coef,
+                                            signal_min=self.signal_min)
         if self.kind == "w1":
             return w1_violation_stats(I_true, I_hat, self.q, self.w1_tol, self.rtol)
         if self.kind == "basis":
@@ -673,6 +699,8 @@ class AccuracyCriterion:
         if self.kind == "hetero":
             return (rf"heteroskedastic profile: atol={self.atol:g}, rtol={self.rtol:g}, "
                     rf"shift={self.shift_rel:g} (relative q)")
+        if self.kind == "additive":
+            return rf"profile: a={self.atol:g} + b={self.rtol:g} I + c={self.sqrt_coef:g} sqrt(I)"
         if self.kind == "w1":
             return rf"Kratky $W_1$ along $\ln q\leq{self.w1_tol:g}$, invariant rtol={self.rtol:g}"
         if self.kind == "blocks":
