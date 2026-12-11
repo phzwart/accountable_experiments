@@ -22,6 +22,9 @@ nested path, budget 0.10, confidence 0.80, 40 calibration sites):
                neighbour fails its own leave-one-out test) and smooth sites; the row's
                policy runs in each stratum on the calibration sites that fall in it,
                so the budget holds in the rough region by itself
+    loo_2nd_alpha_mondrian_joint
+               as above with each neighbour residual projected one level finer by its
+               own contraction from the previous level (local regularity)
     loo_2nd_mondrian_joint
                as above with failure probability delta/2 per stratum, so both strata,
                and with them the level, hold together at the row's confidence
@@ -49,7 +52,8 @@ from experiments.record import build
 
 OUT = Path("results/analysis/edge_score")
 ROW = "syn_env_nested_watson"
-SCORES = ("logistic", "loo_max", "loo_2nd", "loo_2nd_mondrian", "loo_2nd_mondrian_joint")
+SCORES = ("logistic", "loo_max", "loo_2nd", "loo_2nd_mondrian", "loo_2nd_mondrian_joint", "loo_2nd_alpha_mondrian_joint")
+RHO_MIN = 0.25     # smallest contraction of a residual per level step credited to smoothness
 ROUGH_CUT = 1.0     # T > 1: some neighbour fails its own leave-one-out test at tolerance
 
 
@@ -160,6 +164,69 @@ class MondrianPolicy:
                                          for n in names}, guar, notes=notes)
 
 
+class ContractedLOOScore(NeighbourLOOScore):
+    """
+    Second-largest neighbour residual, each projected one level finer.
+
+    A neighbour j has its leave-one-out residual r_j on the measured set and
+    r'_j on the measured set without the finest level present. The ratio
+    rho_j = r_j / r'_j estimates how much the residual shrinks per level step:
+    near 1 at a jump, below 1 where the field is resolved. The projected
+    residual is r_j * clip(rho_j, RHO_MIN, 1), a Richardson-style correction
+    by the local regularity of the field.
+    """
+
+    def __init__(self, level_of: dict, rank: int = 2, rho_min: float = RHO_MIN):
+        super().__init__(rank)
+        self.level_of = level_of
+        self.rho_min = float(rho_min)
+        self.name = "loo_contracted"
+
+    def fit(self, ms):
+        super().fit(ms)
+        lev = np.array([self.level_of[tuple(np.round(p, 10))] for p in ms.P])
+        self._lev = lev
+        self._coarse = lev < lev.max()
+        self._rc = {}
+
+    def _coarse_residual(self, j: int) -> float:
+        if j in self._rc:
+            return self._rc[j]
+        ms = self._ms
+        mask = self._coarse.copy()
+        mask[j] = False
+        if mask.sum() < 4:
+            self._rc[j] = np.nan
+            return np.nan
+        W = neighbour_weights(ms.P[mask], ms.P[j:j + 1], images=ms.images,
+                              k_fallback=ms.k_fallback, method=ms.nn_method)
+        I_hat = W.apply(ms.I[mask])
+        desc = slice_desc(self._desc, slice(j, j + 1)) if self._desc is not None else None
+        r = float(np.asarray(ms.criterion.stats(ms.I[j:j + 1], I_hat, desc_true=desc)["score"])[0])
+        self._rc[j] = r
+        return r
+
+    def _projected(self, j: int) -> float:
+        r = self._residual(j)
+        rc = self._coarse_residual(j)
+        if not np.isfinite(rc) or rc <= 0:
+            return r
+        return r * float(np.clip(r / rc, self.rho_min, 1.0))
+
+    def score(self, points):
+        ms = self._ms
+        points = np.atleast_2d(np.asarray(points, float))
+        if len(ms.P) < 4 or len(points) == 0:
+            return np.zeros(len(points))
+        W = neighbour_weights(ms.P, points, images=ms.images, k_fallback=ms.k_fallback,
+                              method=ms.nn_method)
+        out = np.zeros(len(points))
+        for i, keys in enumerate(W.keys):
+            r = np.sort([self._projected(int(j)) for j in set(int(k) for k in keys)])[::-1]
+            out[i] = r[min(self.rank, len(r)) - 1]
+        return out
+
+
 def boundary_distance(points: np.ndarray) -> np.ndarray:
     """Distance from each composition to the nearest phase boundary or edge of the triangle."""
     from experiments.synthetic_saxs.forward import classify
@@ -183,7 +250,10 @@ def one(score_name: str, seed: int, cache: dict) -> dict:
     ds, cfg, _ = build(ROW, seed, cache)
     cfg.final_labels = False
     cfg.post_labels = False
-    if score_name != "logistic":
+    if score_name.startswith("loo_2nd_alpha"):
+        level_of = {tuple(np.round(p, 10)): int(L) for p, L in zip(ds.points, ds.levels)}
+        cfg.certificates[0].score = ContractedLOOScore(level_of)
+    elif score_name != "logistic":
         rank = {"loo_max": 1, "loo_2nd": 2, "loo_2nd_mondrian": 2, "loo_2nd_mondrian_joint": 2}[score_name]
         cfg.certificates[0].score = NeighbourLOOScore(rank)
     if "_mondrian" in score_name:

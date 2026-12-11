@@ -102,5 +102,29 @@
   "smooth_cells_within_budget": 1.0,
   "rough_frozen_share": 0.009318964755763624,
   "levels_both_within_budget": 0.9833333333333333
+ },
+ {
+  "score": "loo_2nd_alpha_mondrian_joint",
+  "campaigns": 30,
+  "N": 2079,
+  "N_near": 631,
+  "measured": 985.1666666666666,
+  "measured_sd": 202.16084080641227,
+  "wrong": 11.9,
+  "wrong_sd": 6.549045732013176,
+  "wrong_share": 0.005723905723905725,
+  "near_share_of_wrong": 0.9971988795518207,
+  "wrong_near": 11.866666666666667,
+  "wrong_far": 0.03333333333333333,
+  "level_within_budget": 1.0,
+  "max_level_share": 0.009774334087831101,
+  "N_rough": 664.8666666666667,
+  "rough_near_share": 0.6223454833597464,
+  "wrong_rough": 1.1,
+  "skipped_rough": 14.433333333333334,
+  "rough_cells_within_budget": 0.9888888888888889,
+  "smooth_cells_within_budget": 0.9888888888888889,
+  "rough_frozen_share": 0.007720846284969418,
+  "levels_both_within_budget": 0.9777777777777777
  }
 ]
