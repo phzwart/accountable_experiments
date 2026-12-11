@@ -1536,7 +1536,7 @@ No independence between the two statements is needed.
 \section*{SI 10. Checks beyond the level}\label{si-10.-checks-beyond-the-level}}
 \addcontentsline{toc}{section}{SI 10. Checks beyond the level}
 
-The studies below extend the run record of SI 5 in four directions: a bound on the sites of interest lost, drift during a campaign, an audit of the finished map, and the cost of a protocol against its calibration size and confidence. Every study uses the joint-threshold rule with natural-neighbour interpolation and the budgets of Table 3 unless stated otherwise.
+The studies below extend the run record of SI 5 in five directions: a bound on the sites of interest lost, drift during a campaign, an audit of the finished map, the cost of a protocol against its calibration size and confidence, and a rough region calibrated by itself. Every study uses the joint-threshold rule with natural-neighbour interpolation and the budgets of Table 3 unless stated otherwise.
 
 \hypertarget{si-10.1-a-label-conditional-bound-for-the-sites-of-interest}{%
 \subsection*{SI 10.1 A label-conditional bound for the sites of interest}\label{si-10.1-a-label-conditional-bound-for-the-sites-of-interest}}
@@ -1821,6 +1821,37 @@ Expected
 }
 
 At \(m = 20\) the smallest budget the draw can support, \(1 - \delta^{1/m}\) in the binomial approximation, is 0.08 at confidence 0.80 and exceeds 0.10 at 0.90 and 0.95, so most levels at 0.90 and all at 0.95 have no threshold ("none") and are measured in full. At \(m = 80\) every threshold exists, and the calibration sample itself, 320 sites over four guaranteed levels, sets most of the cost on a map of 959 sites. On the IR map few calibration failures occur, so the exceedances lie far below the expected share at every setting.
+
+
+\hypertarget{si-10.5-a-rough-region-calibrated-by-itself}{%
+\subsection*{SI 10.5 A rough region calibrated by itself}\label{si-10.5-a-rough-region-calibrated-by-itself}}
+\addcontentsline{toc}{subsection}{SI 10.5 A rough region calibrated by itself}
+
+A bound restricted to the sites near an edge needs that region fixed before the draw. Measured data can mark it. Each measured site \(j\) is predicted from the other measured sites with the interpolator of the campaign, and its residual \(r_j\) is the score of the acceptance metric, equal to 1 at the tolerance. A site \(s\) of the level receives the second-largest residual among its natural neighbours,
+\[
+T(s) = \max\nolimits^{(2)}_{j \in \mathcal{N}(s)} r_j .
+\]
+A neighbour across an edge is predicted from sites on both sides, so its residual keeps the full size of the jump, where the prediction at \(s\) dilutes it over all neighbours. The second-largest value leaves one noisy neighbour without effect. \(T\) uses measured spectra only, so it is frozen before each calibration draw like any score.
+
+Three variants were compared with the plan of Section 5.4 on the synthetic map: \(T\) in place of the logistic score, its largest-residual form, and \(T\) with each level split into a rough part, \(T(s) > 1\), and a smooth part. The cut is the tolerance and was fixed in advance. Under the split, the joint-threshold rule runs in each part on the calibration sites that fall in it. Given their number, these sites are a uniform draw from the part, so the bound of Section 3.3 holds in each part with its own count, and a part with too few calibration sites skips nothing. Each variant ran 30 campaigns with the calibration draws of the record. A wrong skip lies near a boundary when it falls within two site spacings of a phase boundary or a wall of the composition triangle; 631 of the 2079 sites on guaranteed levels do (Table S10.7).
+
+{\renewcommand{\thetable}{S10.7}\small
+\begin{longtable}[]{@{}lllllll@{}}
+\caption{Scores and a rough region on the synthetic map, 30 campaigns each: sites measured and skipped sites the final map predicts outside tolerance (mean \ensuremath{\pm} s.d.), those within two site spacings of a phase boundary or wall, level checks within the budget of 0.10, and, for the rough region, the share of its sites skipped in error by the frozen predictor and the level checks of that region within the budget.}\label{tab:S10.7}\\
+\toprule\noalign{}
+Score & Measured & Wrong & Near & Levels & Rough wrong & Rough levels \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic & 932 \ensuremath{\pm} 220 & 71.5 \ensuremath{\pm} 35.2 & 54.1 & 96.7 \% & -- & -- \\
+Largest residual & 808 \ensuremath{\pm} 99 & 62.4 \ensuremath{\pm} 36.4 & 51.9 & 96.7 \% & -- & -- \\
+\(T\) & 779 \ensuremath{\pm} 139 & 56.3 \ensuremath{\pm} 35.6 & 48.3 & 96.7 \% & 6.9 \% & 80 \% \\
+\(T\), split & 927 \ensuremath{\pm} 91 & 15.4 \ensuremath{\pm} 10.2 & 14.9 & 100 \% & 2.2 \% & 96 \% \\
+\end{longtable}
+}
+
+The residual scores ranked the sites better than the logistic score: paired by calibration draw, \(T\) measured 153 fewer sites (lower in 22 of 30 campaigns, Wilcoxon \(p = 0.0002\)) and left 15 fewer wrong (\(p = 0.048\)). The wrong skips near a boundary changed little, from 54.1 to 48.3, because a bound over the level lets the rough region take the allowed errors; one rough level in five exceeded the budget, at confidence 0.80. With the split, the rough region took its own budget. Its wrong skips fell from 6.9 \% to 2.2 \% of its sites, 96 \% of its level checks met the budget, and the plan measured as many sites as the logistic plan (927 against 932, \(p = 0.81\)) with 56 fewer wrong skips (lower in 29 of 30 campaigns, \(p < 10^{-5}\)). The rough region held 70 \% of the sites near a boundary. The skip errors that remain lie there as well; they fall on structure no neighbour resolves, which a residual cannot detect. The campaigns and the summary are regenerated by the edge-score study of the analysis scripts.
 
 
 \IfFileExists{iopart-num.bst}{\bibliographystyle{iopart-num}}{\bibliographystyle{unsrt}}
