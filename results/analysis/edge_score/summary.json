@@ -45,6 +45,36 @@
   "wrong_near": 48.3,
   "wrong_far": 8.0,
   "level_within_budget": 0.9666666666666667,
-  "max_level_share": 0.04846806549418723
+  "max_level_share": 0.04846806549418723,
+  "N_rough": 884.2666666666667,
+  "rough_near_share": 0.7538298996302165,
+  "wrong_rough": 42.733333333333334,
+  "skipped_rough": 267.76666666666665,
+  "rough_cells_within_budget": 0.8,
+  "smooth_cells_within_budget": 1.0,
+  "rough_frozen_share": 0.0688329312424608
+ },
+ {
+  "score": "loo_2nd_mondrian",
+  "campaigns": 30,
+  "N": 2079,
+  "N_near": 631,
+  "measured": 926.9,
+  "measured_sd": 90.67574096747157,
+  "wrong": 15.4,
+  "wrong_sd": 10.22285022225537,
+  "wrong_share": 0.007407407407407408,
+  "near_share_of_wrong": 0.9696969696969697,
+  "wrong_near": 14.933333333333334,
+  "wrong_far": 0.4666666666666667,
+  "level_within_budget": 1.0,
+  "max_level_share": 0.013922225556701497,
+  "N_rough": 798.7666666666667,
+  "rough_near_share": 0.7004226096143688,
+  "wrong_rough": 6.166666666666667,
+  "skipped_rough": 81.0,
+  "rough_cells_within_budget": 0.9555555555555556,
+  "smooth_cells_within_budget": 1.0,
+  "rough_frozen_share": 0.021783583023828403
  }
 ]

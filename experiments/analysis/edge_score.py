@@ -17,6 +17,11 @@ nested path, budget 0.10, confidence 0.80, 40 calibration sites):
     logistic   the row's own score (logistic on neighbour disagreement)
     loo_max    T(s), largest neighbour residual
     loo_2nd    second-largest neighbour residual (one noisy neighbour cannot fire it)
+    loo_2nd_mondrian
+               loo_2nd with the level split before the draw into rough (T > 1, some
+               neighbour fails its own leave-one-out test) and smooth sites; the row's
+               policy runs in each stratum on the calibration sites that fall in it,
+               so the budget holds in the rough region by itself
 
 For each campaign: sites measured, skipped sites the final map gets wrong
 (over the guaranteed levels), the per-level error shares, and how far each
@@ -41,7 +46,8 @@ from experiments.record import build
 
 OUT = Path("results/analysis/edge_score")
 ROW = "syn_env_nested_watson"
-SCORES = ("logistic", "loo_max", "loo_2nd")
+SCORES = ("logistic", "loo_max", "loo_2nd", "loo_2nd_mondrian")
+ROUGH_CUT = 1.0     # T > 1: some neighbour fails its own leave-one-out test at tolerance
 
 
 class NeighbourLOOScore(Score):
@@ -89,6 +95,60 @@ class NeighbourLOOScore(Score):
         return out
 
 
+class MondrianPolicy:
+    """
+    The row's policy applied separately in each stratum of a level.
+
+    A site is rough when its frozen score exceeds ``cut`` and smooth otherwise;
+    the split is fixed before the calibration draw. Given the number of
+    calibration sites that fall in a stratum, they are a uniform draw from it,
+    so the base policy's bound holds in each stratum with its own count. A
+    stratum with too few calibration sites for its budget skips nothing.
+    """
+
+    def __init__(self, base, name: str, cut: float):
+        self.base, self.name, self.cut = base, name, float(cut)
+        self.confidence = base.confidence
+        self.policy_name = "mondrian_" + getattr(base, "policy_name", "policy")
+
+    def describe(self):
+        return dict(policy=self.policy_name, cut=self.cut, base=self.base.describe())
+
+    def decide(self, level):
+        from accountable.policies import LevelData, PolicyDecision
+        s = np.asarray(level.scores[self.name], float)
+        rough = ~(s <= self.cut)
+        names = list(level.scores)
+        cov = {n: np.zeros(level.n_level, bool) for n in names}
+        thr, ks, notes, guar = {}, {}, {}, []
+        for tag, sel in (("smooth", ~rough), ("rough", rough)):
+            where = np.flatnonzero(sel)
+            if len(where) == 0:
+                continue
+            pos = -np.ones(level.n_level, int)
+            pos[where] = np.arange(len(where))
+            in_cal = sel[level.cal]
+            sub = LevelData(n_level=len(where),
+                            scores={n: np.asarray(level.scores[n], float)[where] for n in names},
+                            cal=pos[level.cal[in_cal]],
+                            bad={n: np.asarray(level.bad[n], bool)[in_cal] for n in names},
+                            caps=level.caps)
+            if sub.m == 0:
+                notes[tag] = "no calibration site: measure all"
+                continue
+            d = self.base.decide(sub)
+            for n in names:
+                cov[n][where] = d.covers[n]
+                ks[f"{n}_{tag}"] = d.k[n]
+            notes[tag] = f"n={len(where)} m={sub.m} k={d.k[names[0]]}"
+            guar += d.guarantees
+        for n in names:
+            c = cov[n]
+            thr[n] = float(np.max(s[c])) if c.any() else float("-inf")
+        return PolicyDecision(cov, thr, {n: max([v for k_, v in ks.items() if k_.startswith(n)] or [-1])
+                                         for n in names}, guar, notes=notes)
+
+
 def boundary_distance(points: np.ndarray) -> np.ndarray:
     """Distance from each composition to the nearest phase boundary or edge of the triangle."""
     from experiments.synthetic_saxs.forward import classify
@@ -113,8 +173,10 @@ def one(score_name: str, seed: int, cache: dict) -> dict:
     cfg.final_labels = False
     cfg.post_labels = False
     if score_name != "logistic":
-        rank = {"loo_max": 1, "loo_2nd": 2}[score_name]
+        rank = {"loo_max": 1, "loo_2nd": 2, "loo_2nd_mondrian": 2}[score_name]
         cfg.certificates[0].score = NeighbourLOOScore(rank)
+    if score_name.endswith("_mondrian"):
+        cfg.policy = MondrianPolicy(cfg.policy, cfg.certificates[0].name, ROUGH_CUT)
     seed_level = int(cfg.seed_level)
     guaranteed = ds.candidate & (ds.levels > seed_level)
     t0 = time.time()
@@ -143,6 +205,16 @@ def one(score_name: str, seed: int, cache: dict) -> dict:
         wL[Q[wrong]] = True
         per_level[int(L)] = dict(N=int(inL.sum()), skipped=int((skipped & inL).sum()),
                                  wrong=int((wL & inL).sum()))
+    T = np.asarray(res.scores[cfg.certificates[0].name], float)
+    rough = guaranteed & ~(T <= ROUGH_CUT) if score_name != "logistic" else np.zeros(ds.n, bool)
+    wrong_frozen = res.skipped.astype(bool) & res.fail_prior.astype(bool)
+    strata = {}
+    for L in np.unique(lev[guaranteed]):
+        for tag, sel in (("smooth", guaranteed & ~rough), ("rough", rough)):
+            inL = sel & (lev == L)
+            if inL.sum():
+                strata[f"{int(L)}_{tag}"] = dict(N=int(inL.sum()), skipped=int((skipped & inL).sum()),
+                                                 wrong=int((wrong_frozen & inL).sum()))
     near = dist <= 2.0
     return dict(score=score_name, seed=seed, seconds=round(secs, 1), N=int(guaranteed.sum()),
                 n_measured=int(meas.sum()), n_measured_guaranteed=int((meas & guaranteed).sum()),
@@ -150,7 +222,9 @@ def one(score_name: str, seed: int, cache: dict) -> dict:
                 K_near=int(wrong[near[Q]].sum()), skipped_near=int(skipped[near].sum()),
                 N_near=int((guaranteed & near).sum()),
                 max_level_share=max(v["wrong"] / v["N"] for v in per_level.values()),
-                per_level=per_level)
+                N_rough=int(rough.sum()), rough_near=int((rough & near).sum()),
+                K_rough=int(wrong[rough[Q]].sum()), skipped_rough=int((skipped & rough).sum()),
+                per_level=per_level, strata=strata)
 
 
 def run(n: int = 50, scores=SCORES):
@@ -188,6 +262,18 @@ def collect(eps: float = 0.10):
                          wrong_near=float(Kn.mean()), wrong_far=float((K - Kn).mean()),
                          level_within_budget=float((mx <= eps).mean()),
                          max_level_share=float(mx.mean())))
+        if "strata" in R[0] and s != "logistic":
+            cells = [(c, v) for r in R for c, v in r["strata"].items()]
+            rough = [v for c, v in cells if c.endswith("rough")]
+            smooth = [v for c, v in cells if c.endswith("smooth")]
+            rows[-1].update(
+                N_rough=float(np.mean([r["N_rough"] for r in R])),
+                rough_near_share=float(np.mean([r["rough_near"] / max(r["N_near"], 1) for r in R])),
+                wrong_rough=float(np.mean([r["K_rough"] for r in R])),
+                skipped_rough=float(np.mean([r["skipped_rough"] for r in R])),
+                rough_cells_within_budget=float(np.mean([v["wrong"] / v["N"] <= eps for v in rough])),
+                smooth_cells_within_budget=float(np.mean([v["wrong"] / v["N"] <= eps for v in smooth])),
+                rough_frozen_share=float(sum(v["wrong"] for v in rough) / sum(v["N"] for v in rough)))
     (OUT / "summary.json").write_text(json.dumps(rows, indent=1))
     for d in rows:
         print(json.dumps(d))
