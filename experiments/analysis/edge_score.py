@@ -1,0 +1,202 @@
+"""
+Neighbour leave-one-out edge score on the synthetic SAXS map.
+
+    python -m experiments.analysis.edge_score run [n] [scores...]   # campaigns, resumable by seed
+    python -m experiments.analysis.edge_score collect               # summary table
+
+The score of a site s is T(s), the largest leave-one-out residual among the
+natural neighbours of s in the measured set. A neighbour j is predicted from
+the measured set without j, with the campaign's own interpolator, and its
+residual is the acceptance criterion's score (1 = at tolerance). T uses
+measured spectra only, so it is frozen before each level's calibration draw
+and plugs into the campaign as any other score; the guarantee is unchanged.
+
+Scores compared, all on row syn_env_nested_watson (envelope tolerance,
+nested path, budget 0.10, confidence 0.80, 40 calibration sites):
+
+    logistic   the row's own score (logistic on neighbour disagreement)
+    loo_max    T(s), largest neighbour residual
+    loo_2nd    second-largest neighbour residual (one noisy neighbour cannot fire it)
+
+For each campaign: sites measured, skipped sites the final map gets wrong
+(over the guaranteed levels), the per-level error shares, and how far each
+wrong skipped site lies from the nearest phase boundary or composition edge.
+Results go to results/analysis/edge_score/.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+from accountable.campaign import run_campaign
+from accountable.criteria import slice_desc
+from accountable.scores import Score
+from accountable.sibson import neighbour_weights
+from experiments.record import build
+
+OUT = Path("results/analysis/edge_score")
+ROW = "syn_env_nested_watson"
+SCORES = ("logistic", "loo_max", "loo_2nd")
+
+
+class NeighbourLOOScore(Score):
+    """Largest (or k-th largest) leave-one-out residual among a site's natural neighbours."""
+
+    def __init__(self, rank: int = 1):
+        self.rank = int(rank)
+        self.name = "loo_max" if self.rank == 1 else f"loo_rank{self.rank}"
+
+    def fit(self, ms):
+        self._ms = ms
+        self._r = {}
+        if ms.criterion.is_peak and ms.desc is None:
+            self._desc = ms.criterion.descriptors(ms.I)
+        else:
+            self._desc = ms.desc
+
+    def _residual(self, j: int) -> float:
+        if j in self._r:
+            return self._r[j]
+        ms = self._ms
+        n = len(ms.P)
+        mask = np.ones(n, bool)
+        mask[j] = False
+        W = neighbour_weights(ms.P[mask], ms.P[j:j + 1], images=ms.images,
+                              k_fallback=ms.k_fallback, method=ms.nn_method)
+        I_hat = W.apply(ms.I[mask])
+        desc = slice_desc(self._desc, slice(j, j + 1)) if self._desc is not None else None
+        r = float(np.asarray(ms.criterion.stats(ms.I[j:j + 1], I_hat, desc_true=desc)["score"])[0])
+        self._r[j] = r
+        return r
+
+    def score(self, points):
+        ms = self._ms
+        points = np.atleast_2d(np.asarray(points, float))
+        if len(ms.P) < 4 or len(points) == 0:
+            return np.zeros(len(points))
+        W = neighbour_weights(ms.P, points, images=ms.images, k_fallback=ms.k_fallback,
+                              method=ms.nn_method)
+        out = np.zeros(len(points))
+        for i, keys in enumerate(W.keys):
+            # neighbour keys index the measured set; symmetry images may repeat a key
+            r = np.sort([self._residual(int(j)) for j in set(int(k) for k in keys)])[::-1]
+            out[i] = r[min(self.rank, len(r)) - 1]
+        return out
+
+
+def boundary_distance(points: np.ndarray) -> np.ndarray:
+    """Distance from each composition to the nearest phase boundary or edge of the triangle."""
+    from experiments.synthetic_saxs.forward import classify
+    g = np.linspace(0, 1, 1201)
+    X, Y = np.meshgrid(g, g)
+    lab = classify(X, Y)
+    edge = np.zeros_like(lab, bool)
+    edge[:, 1:] |= lab[:, 1:] != lab[:, :-1]
+    edge[:, :-1] |= lab[:, 1:] != lab[:, :-1]
+    edge[1:, :] |= lab[1:, :] != lab[:-1, :]
+    edge[:-1, :] |= lab[1:, :] != lab[:-1, :]
+    edge[0, :] = True                      # y = 0
+    edge[:, 0] = True                      # x = 0
+    edge &= lab >= 0
+    pts = np.column_stack([X[edge], Y[edge]])
+    d, _ = cKDTree(pts).query(points[:, :2])
+    return d
+
+
+def one(score_name: str, seed: int, cache: dict) -> dict:
+    ds, cfg, _ = build(ROW, seed, cache)
+    cfg.final_labels = False
+    cfg.post_labels = False
+    if score_name != "logistic":
+        rank = {"loo_max": 1, "loo_2nd": 2}[score_name]
+        cfg.certificates[0].score = NeighbourLOOScore(rank)
+    seed_level = int(cfg.seed_level)
+    guaranteed = ds.candidate & (ds.levels > seed_level)
+    t0 = time.time()
+    res = run_campaign(ds, cfg)
+    secs = time.time() - t0
+
+    truth = ds.oracle.truth(np.arange(ds.n))
+    meas = res.measured.astype(bool)
+    skipped = res.skipped.astype(bool) & guaranteed
+    Q = np.flatnonzero(skipped)
+    mean = cfg.predictor.predict(ds.points[meas], truth[meas], ds.points[Q])
+    wrong = np.asarray(cfg.criterion.stats(truth[Q], mean)["outside_mean"], bool)
+
+    if "dist" not in cache:
+        cache["dist"] = boundary_distance(ds.points)
+        P = ds.points[guaranteed]
+        dnn, _ = cKDTree(P).query(P, k=2)
+        cache["spacing"] = float(np.median(dnn[:, 1]))
+    dist = cache["dist"] / cache["spacing"]
+
+    lev = ds.levels
+    per_level = {}
+    for L in np.unique(lev[guaranteed]):
+        inL = guaranteed & (lev == L)
+        wL = np.zeros(ds.n, bool)
+        wL[Q[wrong]] = True
+        per_level[int(L)] = dict(N=int(inL.sum()), skipped=int((skipped & inL).sum()),
+                                 wrong=int((wL & inL).sum()))
+    near = dist <= 2.0
+    return dict(score=score_name, seed=seed, seconds=round(secs, 1), N=int(guaranteed.sum()),
+                n_measured=int(meas.sum()), n_measured_guaranteed=int((meas & guaranteed).sum()),
+                N_skipped=int(skipped.sum()), K=int(wrong.sum()),
+                K_near=int(wrong[near[Q]].sum()), skipped_near=int(skipped[near].sum()),
+                N_near=int((guaranteed & near).sum()),
+                max_level_share=max(v["wrong"] / v["N"] for v in per_level.values()),
+                per_level=per_level)
+
+
+def run(n: int = 50, scores=SCORES):
+    OUT.mkdir(parents=True, exist_ok=True)
+    cache: dict = {}
+    for seed in range(n):
+        for s in scores:
+            f = OUT / f"{s}.jsonl"
+            done = {json.loads(l)["seed"] for l in f.open()} if f.exists() else set()
+            if seed in done:
+                continue
+            r = one(s, seed, cache)
+            with f.open("a") as fh:
+                fh.write(json.dumps(r) + "\n")
+            print(s, seed, r["n_measured"], r["K"], r["K_near"], r["seconds"], flush=True)
+
+
+def collect(eps: float = 0.10):
+    rows = []
+    for s in SCORES:
+        f = OUT / f"{s}.jsonl"
+        if not f.exists():
+            continue
+        R = [json.loads(l) for l in f.open()]
+        m = np.array([r["n_measured"] for r in R], float)
+        K = np.array([r["K"] for r in R], float)
+        N = np.array([r["N"] for r in R], float)
+        Kn = np.array([r["K_near"] for r in R], float)
+        mx = np.array([r["max_level_share"] for r in R], float)
+        rows.append(dict(score=s, campaigns=len(R), N=int(N[0]), N_near=R[0]["N_near"],
+                         measured=float(m.mean()), measured_sd=float(m.std()),
+                         wrong=float(K.mean()), wrong_sd=float(K.std()),
+                         wrong_share=float((K / N).mean()),
+                         near_share_of_wrong=float(Kn.sum() / max(K.sum(), 1)),
+                         wrong_near=float(Kn.mean()), wrong_far=float((K - Kn).mean()),
+                         level_within_budget=float((mx <= eps).mean()),
+                         max_level_share=float(mx.mean())))
+    (OUT / "summary.json").write_text(json.dumps(rows, indent=1))
+    for d in rows:
+        print(json.dumps(d))
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
+    if cmd == "run":
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 50
+        run(n, tuple(sys.argv[3:]) or SCORES)
+    elif cmd == "collect":
+        collect()
