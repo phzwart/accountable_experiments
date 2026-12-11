@@ -22,6 +22,9 @@ nested path, budget 0.10, confidence 0.80, 40 calibration sites):
                neighbour fails its own leave-one-out test) and smooth sites; the row's
                policy runs in each stratum on the calibration sites that fall in it,
                so the budget holds in the rough region by itself
+    loo_2nd_mondrian_joint
+               as above with failure probability delta/2 per stratum, so both strata,
+               and with them the level, hold together at the row's confidence
 
 For each campaign: sites measured, skipped sites the final map gets wrong
 (over the guaranteed levels), the per-level error shares, and how far each
@@ -46,7 +49,7 @@ from experiments.record import build
 
 OUT = Path("results/analysis/edge_score")
 ROW = "syn_env_nested_watson"
-SCORES = ("logistic", "loo_max", "loo_2nd", "loo_2nd_mondrian")
+SCORES = ("logistic", "loo_max", "loo_2nd", "loo_2nd_mondrian", "loo_2nd_mondrian_joint")
 ROUGH_CUT = 1.0     # T > 1: some neighbour fails its own leave-one-out test at tolerance
 
 
@@ -106,13 +109,21 @@ class MondrianPolicy:
     stratum with too few calibration sites for its budget skips nothing.
     """
 
-    def __init__(self, base, name: str, cut: float):
-        self.base, self.name, self.cut = base, name, float(cut)
+    def __init__(self, base, name: str, cut: float, split_confidence: bool = False):
+        import copy
+        self.name, self.cut = name, float(cut)
         self.confidence = base.confidence
+        self.split_confidence = bool(split_confidence)
+        self.base = copy.copy(base)
+        if self.split_confidence:
+            # delta/2 per stratum: both strata hold together with probability >= 1 - delta,
+            # and two strata within budget put the whole level within budget.
+            self.base.confidence = 1.0 - (1.0 - base.confidence) / 2.0
         self.policy_name = "mondrian_" + getattr(base, "policy_name", "policy")
 
     def describe(self):
-        return dict(policy=self.policy_name, cut=self.cut, base=self.base.describe())
+        return dict(policy=self.policy_name, cut=self.cut, split_confidence=self.split_confidence,
+                    base=self.base.describe())
 
     def decide(self, level):
         from accountable.policies import LevelData, PolicyDecision
@@ -173,10 +184,11 @@ def one(score_name: str, seed: int, cache: dict) -> dict:
     cfg.final_labels = False
     cfg.post_labels = False
     if score_name != "logistic":
-        rank = {"loo_max": 1, "loo_2nd": 2, "loo_2nd_mondrian": 2}[score_name]
+        rank = {"loo_max": 1, "loo_2nd": 2, "loo_2nd_mondrian": 2, "loo_2nd_mondrian_joint": 2}[score_name]
         cfg.certificates[0].score = NeighbourLOOScore(rank)
-    if score_name.endswith("_mondrian"):
-        cfg.policy = MondrianPolicy(cfg.policy, cfg.certificates[0].name, ROUGH_CUT)
+    if "_mondrian" in score_name:
+        cfg.policy = MondrianPolicy(cfg.policy, cfg.certificates[0].name, ROUGH_CUT,
+                                    split_confidence=score_name.endswith("_joint"))
     seed_level = int(cfg.seed_level)
     guaranteed = ds.candidate & (ds.levels > seed_level)
     t0 = time.time()
@@ -273,7 +285,10 @@ def collect(eps: float = 0.10):
                 skipped_rough=float(np.mean([r["skipped_rough"] for r in R])),
                 rough_cells_within_budget=float(np.mean([v["wrong"] / v["N"] <= eps for v in rough])),
                 smooth_cells_within_budget=float(np.mean([v["wrong"] / v["N"] <= eps for v in smooth])),
-                rough_frozen_share=float(sum(v["wrong"] for v in rough) / sum(v["N"] for v in rough)))
+                rough_frozen_share=float(sum(v["wrong"] for v in rough) / sum(v["N"] for v in rough)),
+                levels_both_within_budget=float(np.mean([
+                    all(v["wrong"] / v["N"] <= eps for c, v in r["strata"].items() if c.split("_")[0] == L)
+                    for r in R for L in {c.split("_")[0] for c in r["strata"]}])))
     (OUT / "summary.json").write_text(json.dumps(rows, indent=1))
     for d in rows:
         print(json.dumps(d))
